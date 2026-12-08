@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Summit Ridge Student Investment Fund | Research Requests (v2)</title>
+
+  <!-- Bootstrap 5 CSS and Bootstrap Icons (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    /* ===== Brand colors for the fund ===== */
+    :root {
+      --fund-navy: #0f2a47;
+      --fund-gold: #c9a227;
+      --fund-light: #f4f6f9;
+    }
+    body { background: var(--fund-light); }
+    .navbar { background: var(--fund-navy); }
+    .navbar-brand span { color: var(--fund-gold); }
+
+    /* Hero section background */
+    .hero {
+      background: linear-gradient(135deg, var(--fund-navy) 0%, #1d4673 100%);
+      color: #fff;
+      padding: 5rem 0 4rem;
+    }
+    .hero .lead { color: #d6deea; }
+    .btn-gold { background: var(--fund-gold); color: var(--fund-navy); font-weight: 600; }
+    .btn-gold:hover { background: #b38f1f; color: #fff; }
+
+    section { scroll-margin-top: 70px; }
+    .section-title { color: var(--fund-navy); font-weight: 700; }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--fund-navy); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; flex-shrink: 0;
+    }
+    footer { background: var(--fund-navy); color: #c8d2df; }
+    footer a { color: #fff; text-decoration: none; }
+    footer a:hover { color: var(--fund-gold); }
+
+    /* ===== NEW IN v2: styles for the new process features ===== */
+    .badge-new { background: var(--fund-gold); color: var(--fund-navy); font-size: .7rem; vertical-align: middle; }
+    .improvement-note { border-left: 4px solid var(--fund-gold); background: #fffbea; }
+    .status-chip { cursor: pointer; }
+    .status-chip.active { outline: 2px solid var(--fund-navy); outline-offset: 2px; }
+    #pipelineTable td, #pipelineTable th { white-space: nowrap; }
+    .text-uppercase::placeholder { text-transform: none; }
+    tr.flash { animation: flash 2s ease-out; }
+    @keyframes flash { from { background: #fff3c4; } to { background: transparent; } }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION BAR ===================== -->
+  <!-- v2: added direct links to the new Submit Request form and Pipeline tracker -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#home"><i class="bi bi-graph-up-arrow"></i> Summit Ridge <span>SIF</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#request">Submit Request</a></li>
+          <li class="nav-item"><a class="nav-link" href="#pipeline">Pipeline</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO SECTION ===================== -->
+  <header id="home" class="hero">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <p class="text-uppercase small fw-semibold mb-2" style="color:var(--fund-gold)">Student-Managed Investment Fund</p>
+          <h1 class="display-5 fw-bold">Equity Research Request Process</h1>
+          <p class="lead mt-3">
+            Summit Ridge Student Investment Fund (SIF) manages a real $1.25 million endowment portfolio on behalf of
+            the university foundation. Every stock the fund buys starts as a <strong>research request</strong>
+            from a student analyst and ends as a vote by the Investment Committee.
+          </p>
+          <p class="mb-4">Submit a request online and follow it through the pipeline in real time.</p>
+          <!-- v2: the main call to action now opens the online form instead of an email -->
+          <a href="#request" class="btn btn-gold btn-lg me-2"><i class="bi bi-pencil-square"></i> Submit a request</a>
+          <a href="#pipeline" class="btn btn-outline-light btn-lg"><i class="bi bi-kanban"></i> Track the pipeline</a>
+        </div>
+        <div class="col-lg-4">
+          <div class="card text-dark shadow">
+            <div class="card-body">
+              <h2 class="h6 text-uppercase text-muted">Fund at a glance</h2>
+              <ul class="list-unstyled mb-0">
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Assets under management</span><strong>$1.25M</strong></li>
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Student analysts</span><strong>28</strong></li>
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Sector teams</span><strong>5</strong></li>
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Committee meets</span><strong>Thursdays</strong></li>
+                <li class="d-flex justify-content-between py-2"><span>Open requests</span><strong id="heroOpenCount">0</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== ABOUT THE PROCESS ===================== -->
+    <section id="about" class="py-5">
+      <div class="container">
+        <h2 class="section-title mb-3">About the Process</h2>
+        <p class="col-lg-9">
+          The research request process turns a stock idea into an investment decision. It protects the fund by
+          making sure every purchase is researched, reviewed by a portfolio manager, and approved by the
+          Investment Committee before any money is committed.
+        </p>
+
+        <!-- Who uses the process -->
+        <div class="row g-3 my-3">
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-person-badge fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Student Analysts</h3>
+              <p class="small mb-0">Propose stock ideas, build valuation models, and present pitches.</p>
+            </div></div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-diagram-3 fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Sector Portfolio Managers</h3>
+              <p class="small mb-0">Approve requests, assign coverage, and check the fund's position limits.</p>
+            </div></div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-people fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Investment Committee</h3>
+              <p class="small mb-0">Hears pitches every Thursday and votes to buy, hold, or decline.</p>
+            </div></div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-mortarboard fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Faculty Advisor &amp; Foundation</h3>
+              <p class="small mb-0">Oversee the fund and receive the semester performance report.</p>
+            </div></div>
+          </div>
+        </div>
+
+        <!-- Process steps (v2: steps 1 and 2 now run through this website) -->
+        <h3 class="h5 mt-4 mb-3">How a request moves through the fund</h3>
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="d-flex gap-3 mb-3"><span class="step-num">1</span>
+              <div><strong>Submit the online request form.</strong> <span class="badge badge-new">NEW</span>
+                The form checks your entries, flags stocks already being researched, and routes the request to
+                your sector PM automatically.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">2</span>
+              <div><strong>Track your request.</strong> <span class="badge badge-new">NEW</span>
+                Its status appears in the live Pipeline tracker the moment you submit, so there is no need to
+                email the PM for updates.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">3</span>
+              <div><strong>Complete the research.</strong> Build your model and pitch deck in your own Google Drive
+                folder.</div></div>
+          </div>
+          <div class="col-lg-6">
+            <div class="d-flex gap-3 mb-3"><span class="step-num">4</span>
+              <div><strong>Send your pitch.</strong> Email the deck to the committee chair by Tuesday at 5 p.m.
+                to be added to Thursday's agenda.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">5</span>
+              <div><strong>Present and vote.</strong> The committee votes by show of hands; the secretary records
+                the result in the meeting minutes.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">6</span>
+              <div><strong>Trade.</strong> After the vote, the PM checks position limits in the holdings
+                spreadsheet and the trader places the order.</div></div>
+          </div>
+        </div>
+
+        <!-- Simple inputs/outputs summary of the process -->
+        <div class="card mt-3 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="row small">
+              <div class="col-md-3"><strong>Inputs:</strong> stock ideas, market data, fund holdings</div>
+              <div class="col-md-3"><strong>Resources:</strong> analysts, PMs, <u>request form and pipeline tracker</u>, Excel, Google Drive</div>
+              <div class="col-md-3"><strong>Outputs:</strong> approved or declined pitches, trades, minutes</div>
+              <div class="col-md-3"><strong>Customers:</strong> the foundation, faculty advisor, fund members</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         NEW FEATURE 1 (v2): ONLINE RESEARCH REQUEST FORM WITH VALIDATION
+         Replaces free-form emails and group-chat messages. Required fields and
+         validation rules capture the same information for every request, the
+         duplicate check stops two analysts researching the same stock, and the
+         sector-to-PM routing table assigns the request without a manual step.
+         ===================================================================== -->
+    <section id="request" class="py-5 bg-white">
+      <div class="container">
+        <h2 class="section-title mb-1">Submit a Research Request <span class="badge badge-new">NEW</span></h2>
+        <p class="text-muted">All fields are required. Your request is routed to your sector PM as soon as you submit.</p>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <form id="requestForm" class="card shadow-sm" novalidate>
+              <div class="card-body row g-3">
+                <div class="col-md-6">
+                  <label for="analystName" class="form-label">Analyst name</label>
+                  <input type="text" class="form-control" id="analystName" required minlength="3" placeholder="First and last name">
+                  <div class="invalid-feedback">Enter your first and last name.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="analystEmail" class="form-label">University email</label>
+                  <input type="email" class="form-control" id="analystEmail" required placeholder="name@university.edu">
+                  <div class="invalid-feedback">Use your university (.edu) email address.</div>
+                </div>
+                <div class="col-md-4">
+                  <label for="ticker" class="form-label">Ticker</label>
+                  <input type="text" class="form-control text-uppercase" id="ticker" required maxlength="5" placeholder="e.g. NVDA" autocomplete="off">
+                  <div class="invalid-feedback" id="tickerFeedback">Enter a 1&ndash;5 letter ticker.</div>
+                  <div class="form-text" id="tickerHint">We check the pipeline for duplicates as you type.</div>
+                </div>
+                <div class="col-md-8">
+                  <label for="company" class="form-label">Company name</label>
+                  <input type="text" class="form-control" id="company" required minlength="2" placeholder="e.g. NVIDIA Corporation">
+                  <div class="invalid-feedback">Enter the company name.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="sector" class="form-label">Sector team</label>
+                  <select class="form-select" id="sector" required>
+                    <option value="">Choose a sector&hellip;</option>
+                    <option>Technology</option>
+                    <option>Healthcare</option>
+                    <option>Financials</option>
+                    <option>Energy</option>
+                    <option>Consumer</option>
+                  </select>
+                  <div class="invalid-feedback">Choose the sector team that covers this stock.</div>
+                  <div class="form-text" id="routeHint">&nbsp;</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="requestType" class="form-label">Request type</label>
+                  <select class="form-select" id="requestType" required>
+                    <option value="">Choose a type&hellip;</option>
+                    <option>New buy idea</option>
+                    <option>Sell review of a holding</option>
+                    <option>Coverage update</option>
+                  </select>
+                  <div class="invalid-feedback">Choose a request type.</div>
+                </div>
+                <div class="col-12">
+                  <label for="thesis" class="form-label">Investment thesis</label>
+                  <textarea class="form-control" id="thesis" rows="3" required minlength="40" maxlength="500"
+                            placeholder="In 2&ndash;3 sentences: why this stock, why now, and what could go wrong."></textarea>
+                  <div class="invalid-feedback">Write at least 40 characters so the PM can evaluate the idea.</div>
+                  <div class="form-text text-end" id="thesisCount">0 / 500</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="targetDate" class="form-label">Target committee meeting</label>
+                  <input type="date" class="form-control" id="targetDate" required>
+                  <div class="invalid-feedback">Choose a Thursday at least 7 days from today.</div>
+                </div>
+                <div class="col-12">
+                  <!-- Duplicate-request warning is shown here -->
+                  <div id="formAlert" class="alert d-none mb-0" role="alert"></div>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                  <button type="submit" class="btn btn-gold"><i class="bi bi-send"></i> Submit request</button>
+                  <button type="reset" class="btn btn-outline-secondary">Clear</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Explanation of how this feature improves the process -->
+          <div class="col-lg-4">
+            <div class="improvement-note p-3 rounded small">
+              <h3 class="h6"><i class="bi bi-lightbulb"></i> How this improves the process</h3>
+              <ul class="mb-2 ps-3">
+                <li><strong>Consistent inputs:</strong> every request now includes the ticker, sector, thesis, and
+                  target meeting, so the PM no longer emails analysts back for missing details.</li>
+                <li><strong>Fewer errors:</strong> validation blocks bad tickers, non-university emails, one-line
+                  theses, and meeting dates that leave no time for research.</li>
+                <li><strong>No duplicate work:</strong> the form checks the live pipeline and stops a second
+                  analyst from starting research on a stock that is already covered.</li>
+                <li><strong>Automatic routing:</strong> the sector team determines the assigned PM, removing the
+                  2&ndash;4 day wait for a manual reply.</li>
+              </ul>
+              <p class="mb-0"><em>Type of change:</em> structure (new intake step and routing rule) and resources
+                (the web form replaces email).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         NEW FEATURE 2 (v2): SEARCHABLE RESEARCH PIPELINE STATUS TRACKER
+         Replaces the weekly Coverage_List spreadsheet. One shared, always
+         current view of every request: who owns it, what stage it is in, and
+         how long it has been open. Search and filters answer "is anyone
+         covering X?" and "where is my pitch?" without emailing anyone.
+         ===================================================================== -->
+    <section id="pipeline" class="py-5">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+          <div>
+            <h2 class="section-title mb-1">Research Pipeline Tracker <span class="badge badge-new">NEW</span></h2>
+            <p class="text-muted mb-0">Every request and its current stage. Click a status to filter.</p>
+          </div>
+          <button class="btn btn-sm btn-outline-secondary" id="resetData"><i class="bi bi-arrow-counterclockwise"></i> Reset sample data</button>
+        </div>
+
+        <!-- Status summary chips (clickable filters) -->
+        <div class="d-flex flex-wrap gap-2 mb-3" id="statusChips"></div>
+
+        <!-- Search and filter controls -->
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="search" class="form-control" id="searchBox" placeholder="Search ticker, company, analyst, or PM">
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <select class="form-select" id="sectorFilter" aria-label="Filter by sector">
+              <option value="">All sectors</option>
+              <option>Technology</option><option>Healthcare</option><option>Financials</option>
+              <option>Energy</option><option>Consumer</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <select class="form-select" id="statusFilter" aria-label="Filter by status">
+              <option value="">All statuses</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="pipelineTable">
+              <thead class="table-light">
+                <tr>
+                  <th>ID</th><th>Ticker</th><th>Company</th><th>Sector</th><th>Analyst</th>
+                  <th>Assigned PM</th><th>Status</th><th>Submitted</th><th class="text-end">Days open</th>
+                </tr>
+              </thead>
+              <tbody id="pipelineBody"></tbody>
+            </table>
+          </div>
+          <div class="card-footer small text-muted" id="resultCount"></div>
+        </div>
+
+        <div class="improvement-note p-3 rounded small mt-3">
+          <h3 class="h6"><i class="bi bi-lightbulb"></i> How this improves the process</h3>
+          <p class="mb-1"><strong>Better information flow:</strong> analysts, PMs, and the committee all see the same
+            live list instead of a spreadsheet that is updated once a week. Analysts can check a request's stage
+            themselves, which cuts status-update emails, and PMs can see where requests are piling up.</p>
+          <p class="mb-0"><em>Type of change:</em> resources (a shared tracker replaces the static coverage
+            spreadsheet), which also integrates the analyst and PM views of the same process.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROCESS UPDATES / CURRENT INFORMATION ===================== -->
+    <section id="updates" class="py-5 bg-white">
+      <div class="container">
+        <h2 class="section-title mb-3">Process Updates</h2>
+        <p class="text-muted small">Last updated by the portfolio management team on Monday, October 26.</p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="list-group shadow-sm">
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>Pitch deadline reminder</strong><span class="badge bg-warning text-dark">Weekly</span></div>
+                <p class="small mb-0">Decks for Thursday's committee meeting are due to the chair by Tuesday at 5 p.m.</p>
+              </div>
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>Coverage list replaced</strong><span class="badge badge-new">NEW</span></div>
+                <p class="small mb-0">The weekly Coverage_List spreadsheet has been retired. Use the live
+                  <a href="#pipeline">Pipeline tracker</a> to see what is being researched.</p>
+              </div>
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>Fund limits</strong><span class="badge bg-secondary">Policy</span></div>
+                <p class="small mb-0">No single stock may exceed 8% of the fund and no sector may exceed 25%.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <h3 class="h6">Upcoming committee meetings</h3>
+                <table class="table table-sm small mb-0">
+                  <thead><tr><th>Date</th><th>Agenda</th></tr></thead>
+                  <tbody>
+                    <tr><td>Thu, Nov 5</td><td>Technology &amp; Healthcare pitches</td></tr>
+                    <tr><td>Thu, Nov 12</td><td>Financials &amp; Energy pitches</td></tr>
+                    <tr><td>Thu, Nov 19</td><td>Consumer pitches, mid-semester rebalance</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACT ===================== -->
+    <section id="contact" class="py-5">
+      <div class="container">
+        <h2 class="section-title mb-3">Contact</h2>
+        <p>Questions about a request? Email the right person directly.</p>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100"><div class="card-body">
+              <h3 class="h6">Portfolio Manager</h3>
+              <p class="small mb-1">Coverage questions (new requests go through the form)</p>
+              <a href="mailto:pm@summitridgesif.org">pm@summitridgesif.org</a>
+            </div></div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100"><div class="card-body">
+              <h3 class="h6">Investment Committee Chair</h3>
+              <p class="small mb-1">Pitch decks and meeting agenda</p>
+              <a href="mailto:committee@summitridgesif.org">committee@summitridgesif.org</a>
+            </div></div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100"><div class="card-body">
+              <h3 class="h6">Faculty Advisor</h3>
+              <p class="small mb-1">Policy questions and fund oversight</p>
+              <a href="mailto:advisor@summitridgesif.org">advisor@summitridgesif.org</a>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <p class="mb-0 small">&copy; 2026 Summit Ridge Student Investment Fund &middot; Version 2 (Improved Process)</p>
+      <div class="d-flex gap-3 fs-5">
+        <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+        <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+        <a href="mailto:pm@summitridgesif.org" aria-label="Email"><i class="bi bi-envelope-fill"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS bundle (needed for the mobile navbar toggle) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+  /* =====================================================================
+     DATA LAYER (NEW IN v2)
+     Requests are stored in the browser's localStorage so the pipeline
+     survives a page refresh. Sample data is loaded the first time.
+     ===================================================================== */
+  const STORAGE_KEY = 'sif_v2_requests';
+
+  // Routing rule: each sector team has one portfolio manager
+  const PM_BY_SECTOR = {
+    Technology: 'Maya Chen',
+    Healthcare: 'Daniel Ortiz',
+    Financials: 'Priya Natarajan',
+    Energy: 'Jordan Blake',
+    Consumer: 'Alexis Romero'
+  };
+
+  const STATUSES = ['Submitted', 'Assigned', 'In Research', 'Ready for Committee', 'Approved', 'Declined'];
+  const CLOSED = ['Approved', 'Declined'];
+  const STATUS_STYLE = {
+    'Submitted': 'bg-secondary',
+    'Assigned': 'bg-info text-dark',
+    'In Research': 'bg-primary',
+    'Ready for Committee': 'bg-warning text-dark',
+    'Approved': 'bg-success',
+    'Declined': 'bg-danger'
+  };
+
+  function daysAgo(n) {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return d.toISOString();
+  }
+
+  // Sample requests (dates are relative to today so the demo always looks current)
+  function sampleRequests() {
+    const rows = [
+      ['SIF-1018', 'AMD',  'Advanced Micro Devices',  'Technology', 'Ethan Park',     'In Research', 16],
+      ['SIF-1019', 'LLY',  'Eli Lilly and Company',   'Healthcare', 'Sofia Martinez', 'Ready for Committee', 14],
+      ['SIF-1020', 'SCHW', 'Charles Schwab',          'Financials', 'Marcus Lee',     'Approved', 21],
+      ['SIF-1021', 'CRM',  'Salesforce',              'Technology', 'Hannah Brooks',  'Declined', 19],
+      ['SIF-1022', 'ENPH', 'Enphase Energy',          'Energy',     'Tyler Nguyen',   'Assigned', 9],
+      ['SIF-1023', 'SBUX', 'Starbucks',               'Consumer',   'Grace Kim',      'In Research', 11],
+      ['SIF-1024', 'VRTX', 'Vertex Pharmaceuticals',  'Healthcare', 'Liam Carter',    'Submitted', 2],
+      ['SIF-1025', 'ADBE', 'Adobe',                   'Technology', 'Olivia Reed',    'Ready for Committee', 12],
+      ['SIF-1026', 'CMG',  'Chipotle Mexican Grill',  'Consumer',   'Noah Bennett',   'Submitted', 1],
+      ['SIF-1027', 'COP',  'ConocoPhillips',          'Energy',     'Ava Thompson',   'In Research', 8],
+      ['SIF-1028', 'AXP',  'American Express',        'Financials', 'Mason Hill',     'Assigned', 4],
+      ['SIF-1029', 'DXCM', 'DexCom',                  'Healthcare', 'Chloe Adams',    'Approved', 25]
+    ];
+    return rows.map(([id, ticker, company, sector, analyst, status, age]) => ({
+      id, ticker, company, sector, analyst, pm: PM_BY_SECTOR[sector], status, submitted: daysAgo(age)
+    }));
+  }
+
+  function loadRequests() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* storage blocked: fall back to sample data */ }
+    return sampleRequests();
+  }
+
+  function saveRequests() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(requests)); } catch (e) { /* ignore */ }
+  }
+
+  let requests = loadRequests();
+
+  // Escape user-entered text before putting it in the table
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function daysOpen(iso) {
+    return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
+  }
+
+  function findActiveRequest(ticker) {
+    return requests.find(r => r.ticker === ticker && !CLOSED.includes(r.status));
+  }
+
+  /* =====================================================================
+     NEW FEATURE 1: REQUEST FORM VALIDATION, DUPLICATE CHECK, AND ROUTING
+     ===================================================================== */
+  const form = document.getElementById('requestForm');
+  const f = id => document.getElementById(id);
+  const formAlert = f('formAlert');
+
+  function showAlert(type, html) {
+    formAlert.className = 'alert alert-' + type + ' mb-0';
+    formAlert.innerHTML = html;
+  }
+  function hideAlert() { formAlert.className = 'alert d-none mb-0'; }
+
+  // Custom rule: target date must be a Thursday at least 7 days away
+  function validateTargetDate() {
+    const input = f('targetDate');
+    input.setCustomValidity('');
+    if (!input.value) return;
+    const [y, m, d] = input.value.split('-').map(Number);
+    const chosen = new Date(y, m - 1, d);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const daysAhead = Math.round((chosen - today) / 86400000);
+    if (chosen.getDay() !== 4 || daysAhead < 7) input.setCustomValidity('Choose a Thursday at least 7 days out');
+  }
+
+  // Custom rules: ticker format and live duplicate check
+  function validateTicker() {
+    const input = f('ticker');
+    input.value = input.value.toUpperCase().replace(/[^A-Z]/g, '');
+    input.setCustomValidity('');
+    input.classList.remove('is-invalid');
+    const hint = f('tickerHint');
+    hint.className = 'form-text';
+    if (!input.value) { hint.textContent = 'We check the pipeline for duplicates as you type.'; return; }
+    if (!/^[A-Z]{1,5}$/.test(input.value)) {
+      f('tickerFeedback').textContent = 'Enter a 1–5 letter ticker.';
+      input.setCustomValidity('bad ticker');
+      return;
+    }
+    const dup = findActiveRequest(input.value);
+    if (dup) {
+      f('tickerFeedback').textContent = `${dup.ticker} is already being researched by ${dup.analyst} (${dup.status}).`;
+      input.setCustomValidity('duplicate');
+      input.classList.add('is-invalid');  // show the warning live, before submit
+      hint.textContent = '';
+    } else {
+      hint.className = 'form-text text-success';
+      hint.innerHTML = `<i class="bi bi-check-circle"></i> No open request for ${esc(input.value)}.`;
+    }
+  }
+
+  function validateEmail() {
+    const input = f('analystEmail');
+    input.setCustomValidity('');
+    if (input.value && !/^[^\s@]+@[^\s@]+\.edu$/i.test(input.value.trim())) input.setCustomValidity('Use a .edu address');
+  }
+
+  f('ticker').addEventListener('input', validateTicker);
+  f('analystEmail').addEventListener('input', validateEmail);
+  f('targetDate').addEventListener('change', validateTargetDate);
+  f('thesis').addEventListener('input', () => { f('thesisCount').textContent = f('thesis').value.length + ' / 500'; });
+
+  // Show which PM the request will be routed to as soon as a sector is chosen
+  f('sector').addEventListener('change', () => {
+    const pm = PM_BY_SECTOR[f('sector').value];
+    f('routeHint').innerHTML = pm ? `<i class="bi bi-signpost-split"></i> Routes to <strong>${pm}</strong>, ${esc(f('sector').value)} PM` : '&nbsp;';
+  });
+
+  form.addEventListener('reset', () => {
+    form.classList.remove('was-validated');
+    hideAlert();
+    setTimeout(() => { validateTicker(); f('thesisCount').textContent = '0 / 500'; f('routeHint').innerHTML = '&nbsp;'; }, 0);
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    validateTicker(); validateEmail(); validateTargetDate();
+    form.classList.add('was-validated');
+
+    const dup = findActiveRequest(f('ticker').value);
+    if (dup) {
+      showAlert('warning', `<i class="bi bi-exclamation-triangle"></i> <strong>Duplicate request blocked.</strong>
+        ${esc(dup.ticker)} is already in the pipeline as ${esc(dup.id)} (${esc(dup.analyst)}, ${esc(dup.status)}).
+        Contact ${esc(dup.analyst)} to collaborate instead of starting new research.`);
+      highlightRow(dup.id);
+      return;
+    }
+    if (!form.checkValidity()) {
+      showAlert('danger', '<i class="bi bi-x-circle"></i> Please fix the highlighted fields before submitting.');
+      return;
+    }
+
+    // Build the new request and route it to the sector PM
+    const nextNum = Math.max(...requests.map(r => Number(r.id.split('-')[1]))) + 1;
+    const sector = f('sector').value;
+    const req = {
+      id: 'SIF-' + nextNum,
+      ticker: f('ticker').value,
+      company: f('company').value.trim(),
+      sector,
+      analyst: f('analystName').value.trim(),
+      email: f('analystEmail').value.trim(),
+      type: f('requestType').value,
+      thesis: f('thesis').value.trim(),
+      targetDate: f('targetDate').value,
+      pm: PM_BY_SECTOR[sector],
+      status: 'Submitted',
+      submitted: new Date().toISOString()
+    };
+    requests.push(req);
+    saveRequests();
+    renderPipeline();
+
+    form.reset();
+    form.classList.remove('was-validated');
+    setTimeout(() => showAlert('success', `<i class="bi bi-check-circle"></i> <strong>Request ${req.id} submitted.</strong>
+      ${esc(req.ticker)} was routed to ${esc(req.pm)} (${esc(sector)} PM) and now appears in the
+      <a href="#pipeline" class="alert-link">Pipeline tracker</a> with status <em>Submitted</em>.`), 0);
+    highlightRow(req.id);
+  });
+
+  /* =====================================================================
+     NEW FEATURE 2: PIPELINE TRACKER (search, filters, status chips)
+     ===================================================================== */
+  const statusFilter = f('statusFilter');
+  STATUSES.forEach(s => statusFilter.insertAdjacentHTML('beforeend', `<option>${s}</option>`));
+
+  function renderChips() {
+    const chips = f('statusChips');
+    chips.innerHTML = STATUSES.map(s => {
+      const n = requests.filter(r => r.status === s).length;
+      const active = statusFilter.value === s ? ' active' : '';
+      return `<span class="badge rounded-pill status-chip ${STATUS_STYLE[s]}${active}" data-status="${s}">${s} &middot; ${n}</span>`;
+    }).join('');
+    chips.querySelectorAll('.status-chip').forEach(chip => chip.addEventListener('click', () => {
+      statusFilter.value = statusFilter.value === chip.dataset.status ? '' : chip.dataset.status;
+      renderPipeline();
+    }));
+  }
+
+  function renderPipeline() {
+    const q = f('searchBox').value.trim().toLowerCase();
+    const sector = f('sectorFilter').value;
+    const status = statusFilter.value;
+
+    const rows = requests
+      .filter(r => !sector || r.sector === sector)
+      .filter(r => !status || r.status === status)
+      .filter(r => !q || [r.ticker, r.company, r.analyst, r.pm, r.id].join(' ').toLowerCase().includes(q))
+      .sort((a, b) => new Date(b.submitted) - new Date(a.submitted));
+
+    f('pipelineBody').innerHTML = rows.length ? rows.map(r => `
+      <tr data-id="${esc(r.id)}">
+        <td class="text-muted small">${esc(r.id)}</td>
+        <td><strong>${esc(r.ticker)}</strong></td>
+        <td>${esc(r.company)}</td>
+        <td>${esc(r.sector)}</td>
+        <td>${esc(r.analyst)}</td>
+        <td>${esc(r.pm)}</td>
+        <td><span class="badge ${STATUS_STYLE[r.status]}">${esc(r.status)}</span></td>
+        <td>${new Date(r.submitted).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+        <td class="text-end">${daysOpen(r.submitted)}</td>
+      </tr>`).join('')
+      : '<tr><td colspan="9" class="text-center text-muted py-4">No requests match your search.</td></tr>';
+
+    f('resultCount').textContent = `Showing ${rows.length} of ${requests.length} requests`;
+    f('heroOpenCount').textContent = requests.filter(r => !CLOSED.includes(r.status)).length;
+    renderChips();
+  }
+
+  function highlightRow(id) {
+    // Clear filters so the row is visible, then flash it
+    f('searchBox').value = ''; f('sectorFilter').value = ''; statusFilter.value = '';
+    renderPipeline();
+    const row = document.querySelector(`#pipelineBody tr[data-id="${id}"]`);
+    if (row) { row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
+  }
+
+  f('searchBox').addEventListener('input', renderPipeline);
+  f('sectorFilter').addEventListener('change', renderPipeline);
+  statusFilter.addEventListener('change', renderPipeline);
+  f('resetData').addEventListener('click', () => {
+    requests = sampleRequests();
+    saveRequests();
+    renderPipeline();
+  });
+
+  renderPipeline();
+  </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Summit Ridge Student Investment Fund | Research Requests (v1)</title>
+
+  <!-- Bootstrap 5 CSS and Bootstrap Icons (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    /* ===== Brand colors for the fund ===== */
+    :root {
+      --fund-navy: #0f2a47;
+      --fund-gold: #c9a227;
+      --fund-light: #f4f6f9;
+    }
+    body { background: var(--fund-light); }
+    .navbar { background: var(--fund-navy); }
+    .navbar-brand span { color: var(--fund-gold); }
+
+    /* Hero section background */
+    .hero {
+      background: linear-gradient(135deg, var(--fund-navy) 0%, #1d4673 100%);
+      color: #fff;
+      padding: 5rem 0 4rem;
+    }
+    .hero .lead { color: #d6deea; }
+    .btn-gold { background: var(--fund-gold); color: var(--fund-navy); font-weight: 600; }
+    .btn-gold:hover { background: #b38f1f; color: #fff; }
+
+    section { scroll-margin-top: 70px; }
+    .section-title { color: var(--fund-navy); font-weight: 700; }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--fund-navy); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; flex-shrink: 0;
+    }
+    footer { background: var(--fund-navy); color: #c8d2df; }
+    footer a { color: #fff; text-decoration: none; }
+    footer a:hover { color: var(--fund-gold); }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION BAR ===================== -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#home"><i class="bi bi-graph-up-arrow"></i> Summit Ridge <span>SIF</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO SECTION ===================== -->
+  <!-- Explains the organization and the process the page supports -->
+  <header id="home" class="hero">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <p class="text-uppercase small fw-semibold mb-2" style="color:var(--fund-gold)">Student-Managed Investment Fund</p>
+          <h1 class="display-5 fw-bold">Equity Research Request Process</h1>
+          <p class="lead mt-3">
+            Summit Ridge Student Investment Fund (SIF) manages a real $1.25 million endowment portfolio on behalf of
+            the university foundation. Every stock the fund buys starts as a <strong>research request</strong>
+            from a student analyst and ends as a vote by the Investment Committee.
+          </p>
+          <p class="mb-4">This page explains how to request coverage of a new stock idea today.</p>
+          <a href="#about" class="btn btn-gold btn-lg me-2">How the process works</a>
+          <a href="mailto:pm@summitridgesif.org?subject=Research%20Request" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-envelope"></i> Email a request
+          </a>
+        </div>
+        <div class="col-lg-4">
+          <div class="card text-dark shadow">
+            <div class="card-body">
+              <h2 class="h6 text-uppercase text-muted">Fund at a glance</h2>
+              <ul class="list-unstyled mb-0">
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Assets under management</span><strong>$1.25M</strong></li>
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Student analysts</span><strong>28</strong></li>
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Sector teams</span><strong>5</strong></li>
+                <li class="d-flex justify-content-between py-2"><span>Committee meets</span><strong>Thursdays</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== ABOUT THE PROCESS ===================== -->
+    <!-- Who uses the process, why it exists, and the current (as-is) steps -->
+    <section id="about" class="py-5">
+      <div class="container">
+        <h2 class="section-title mb-3">About the Process</h2>
+        <p class="col-lg-9">
+          The research request process turns a stock idea into an investment decision. It protects the fund by
+          making sure every purchase is researched, reviewed by a portfolio manager, and approved by the
+          Investment Committee before any money is committed.
+        </p>
+
+        <!-- Who uses the process -->
+        <div class="row g-3 my-3">
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-person-badge fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Student Analysts</h3>
+              <p class="small mb-0">Propose stock ideas, build valuation models, and present pitches.</p>
+            </div></div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-diagram-3 fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Sector Portfolio Managers</h3>
+              <p class="small mb-0">Approve requests, assign coverage, and check the fund's position limits.</p>
+            </div></div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-people fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Investment Committee</h3>
+              <p class="small mb-0">Hears pitches every Thursday and votes to buy, hold, or decline.</p>
+            </div></div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-mortarboard fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Faculty Advisor &amp; Foundation</h3>
+              <p class="small mb-0">Oversee the fund and receive the semester performance report.</p>
+            </div></div>
+          </div>
+        </div>
+
+        <!-- Current (as-is) process steps -->
+        <h3 class="h5 mt-4 mb-3">How a request moves through the fund today</h3>
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="d-flex gap-3 mb-3"><span class="step-num">1</span>
+              <div><strong>Email your idea.</strong> Send the ticker and a short reason to the portfolio manager
+                at pm@summitridgesif.org or post it in the fund group chat.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">2</span>
+              <div><strong>Wait for assignment.</strong> The PM checks the coverage spreadsheet for duplicates and
+                replies with approval, usually within 2&ndash;4 days.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">3</span>
+              <div><strong>Complete the research.</strong> Build your model and pitch deck in your own Google Drive
+                folder.</div></div>
+          </div>
+          <div class="col-lg-6">
+            <div class="d-flex gap-3 mb-3"><span class="step-num">4</span>
+              <div><strong>Send your pitch.</strong> Email the deck to the committee chair by Tuesday at 5 p.m.
+                to be added to Thursday's agenda.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">5</span>
+              <div><strong>Present and vote.</strong> The committee votes by show of hands; the secretary records
+                the result in the meeting minutes.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">6</span>
+              <div><strong>Trade.</strong> After the vote, the PM checks position limits in the holdings
+                spreadsheet and the trader places the order.</div></div>
+          </div>
+        </div>
+
+        <!-- Simple inputs/outputs summary of the process -->
+        <div class="card mt-3 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="row small">
+              <div class="col-md-3"><strong>Inputs:</strong> stock ideas, market data, fund holdings</div>
+              <div class="col-md-3"><strong>Resources:</strong> analysts, PMs, email, Excel, Google Drive</div>
+              <div class="col-md-3"><strong>Outputs:</strong> approved or declined pitches, trades, minutes</div>
+              <div class="col-md-3"><strong>Customers:</strong> the foundation, faculty advisor, fund members</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROCESS UPDATES / CURRENT INFORMATION ===================== -->
+    <!-- Static announcements posted by the PM; updated by hand each week -->
+    <section id="updates" class="py-5 bg-white">
+      <div class="container">
+        <h2 class="section-title mb-3">Process Updates</h2>
+        <p class="text-muted small">Last updated by the portfolio management team on Monday, October 26.</p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="list-group shadow-sm">
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>Pitch deadline reminder</strong><span class="badge bg-warning text-dark">Weekly</span></div>
+                <p class="small mb-0">Decks for Thursday's committee meeting are due to the chair by Tuesday at 5 p.m.</p>
+              </div>
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>Coverage list posted</strong><span class="badge bg-secondary">Oct 26</span></div>
+                <p class="small mb-0">The current list of stocks being researched is in the shared Drive folder
+                  (Coverage_List_Oct.xlsx). Please check it before emailing a new idea.</p>
+              </div>
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>Fund limits</strong><span class="badge bg-secondary">Policy</span></div>
+                <p class="small mb-0">No single stock may exceed 8% of the fund and no sector may exceed 25%.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <h3 class="h6">Upcoming committee meetings</h3>
+                <table class="table table-sm small mb-0">
+                  <thead><tr><th>Date</th><th>Agenda</th></tr></thead>
+                  <tbody>
+                    <tr><td>Thu, Nov 5</td><td>Technology &amp; Healthcare pitches</td></tr>
+                    <tr><td>Thu, Nov 12</td><td>Financials &amp; Energy pitches</td></tr>
+                    <tr><td>Thu, Nov 19</td><td>Consumer pitches, mid-semester rebalance</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACT ===================== -->
+    <section id="contact" class="py-5">
+      <div class="container">
+        <h2 class="section-title mb-3">Contact</h2>
+        <p>Questions about a request? Email the right person directly.</p>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100"><div class="card-body">
+              <h3 class="h6">Portfolio Manager</h3>
+              <p class="small mb-1">New requests and coverage assignments</p>
+              <a href="mailto:pm@summitridgesif.org">pm@summitridgesif.org</a>
+            </div></div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100"><div class="card-body">
+              <h3 class="h6">Investment Committee Chair</h3>
+              <p class="small mb-1">Pitch decks and meeting agenda</p>
+              <a href="mailto:committee@summitridgesif.org">committee@summitridgesif.org</a>
+            </div></div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100"><div class="card-body">
+              <h3 class="h6">Faculty Advisor</h3>
+              <p class="small mb-1">Policy questions and fund oversight</p>
+              <a href="mailto:advisor@summitridgesif.org">advisor@summitridgesif.org</a>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <p class="mb-0 small">&copy; 2026 Summit Ridge Student Investment Fund &middot; Version 1 (As-Is Process)</p>
+      <div class="d-flex gap-3 fs-5">
+        <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+        <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+        <a href="mailto:pm@summitridgesif.org" aria-label="Email"><i class="bi bi-envelope-fill"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS bundle (needed for the mobile navbar toggle) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

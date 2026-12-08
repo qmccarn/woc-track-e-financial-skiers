@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Summit Ridge Student Investment Fund | Research-to-Trade Workflow (v3)</title>
+
+  <!-- Bootstrap 5 CSS and Bootstrap Icons (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    /* ===== Brand colors for the fund ===== */
+    :root {
+      --fund-navy: #0f2a47;
+      --fund-gold: #c9a227;
+      --fund-light: #f4f6f9;
+    }
+    body { background: var(--fund-light); }
+    .navbar { background: var(--fund-navy); }
+    .navbar-brand span { color: var(--fund-gold); }
+
+    /* Hero section background */
+    .hero {
+      background: linear-gradient(135deg, var(--fund-navy) 0%, #1d4673 100%);
+      color: #fff;
+      padding: 4.5rem 0 3.5rem;
+    }
+    .hero .lead { color: #d6deea; }
+    .btn-gold { background: var(--fund-gold); color: var(--fund-navy); font-weight: 600; }
+    .btn-gold:hover { background: #b38f1f; color: #fff; }
+
+    section { scroll-margin-top: 70px; }
+    .section-title { color: var(--fund-navy); font-weight: 700; }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--fund-navy); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; flex-shrink: 0;
+    }
+    footer { background: var(--fund-navy); color: #c8d2df; }
+    footer a { color: #fff; text-decoration: none; }
+    footer a:hover { color: var(--fund-gold); }
+
+    /* ===== v2 feature styles ===== */
+    .badge-new { background: var(--fund-gold); color: var(--fund-navy); font-size: .7rem; vertical-align: middle; }
+    .badge-v2 { background: #dbe4ef; color: var(--fund-navy); font-size: .7rem; vertical-align: middle; }
+    .improvement-note { border-left: 4px solid var(--fund-gold); background: #fffbea; }
+    .status-chip { cursor: pointer; }
+    .status-chip.active { outline: 2px solid var(--fund-navy); outline-offset: 2px; }
+    #pipelineTable td, #pipelineTable th { white-space: nowrap; }
+    .text-uppercase::placeholder { text-transform: none; }
+    tr.flash { animation: flash 2s ease-out; }
+    @keyframes flash { from { background: #fff3c4; } to { background: transparent; } }
+
+    /* ===== NEW IN v3: dashboard, process map, compliance, and scorecard styles ===== */
+    .kpi-card .kpi-value { font-size: 2rem; font-weight: 700; color: var(--fund-navy); line-height: 1.1; }
+    .kpi-card .kpi-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #6c757d; }
+    .process-map { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch; }
+    .stage-box {
+      flex: 1 1 150px; background: #fff; border: 1px solid #dee2e6; border-radius: .5rem;
+      padding: .75rem; cursor: pointer; position: relative; transition: box-shadow .15s;
+    }
+    .stage-box:hover { box-shadow: 0 .25rem .75rem rgba(15,42,71,.15); }
+    .stage-box .count { font-size: 1.75rem; font-weight: 700; color: var(--fund-navy); }
+    .stage-box.has-stalled { border-color: #dc3545; }
+    .stage-arrow { display: flex; align-items: center; color: #adb5bd; font-size: 1.25rem; }
+    @media (max-width: 767px) { .stage-arrow { display: none; } }
+    .bar-track { background: #e9ecef; border-radius: .25rem; height: 14px; position: relative; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--fund-navy); }
+    .bar-add { height: 100%; background: var(--fund-gold); position: absolute; top: 0; }
+    .bar-add.over { background: #dc3545; }
+    .bar-cap { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #dc3545; box-shadow: 0 0 0 1px #fff; }
+    .score-val { min-width: 2rem; text-align: center; font-weight: 700; }
+    .check-list li { list-style: none; margin-bottom: .25rem; }
+    #detailBody pre { white-space: pre-wrap; font-size: .85rem; background: #f8f9fa; padding: 1rem; border-radius: .5rem; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION BAR ===================== -->
+  <!-- v3: workflow pages grouped under one dropdown so navigation stays short -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#home"><i class="bi bi-graph-up-arrow"></i> Summit Ridge <span>SIF</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#dashboard">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Workflow</a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#request">1. Submit a request</a></li>
+              <li><a class="dropdown-item" href="#pipeline">2. Pipeline tracker</a></li>
+              <li><a class="dropdown-item" href="#compliance">3. Pre-trade compliance check</a></li>
+              <li><a class="dropdown-item" href="#committee">4. Committee scorecard &amp; vote</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO SECTION ===================== -->
+  <header id="home" class="hero">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <p class="text-uppercase small fw-semibold mb-2" style="color:var(--fund-gold)">Student-Managed Investment Fund</p>
+          <h1 class="display-5 fw-bold">Research-to-Trade Workflow</h1>
+          <p class="lead mt-3">
+            Summit Ridge Student Investment Fund (SIF) manages a real $1.25 million endowment portfolio on behalf of
+            the university foundation. Every stock the fund buys starts as a <strong>research request</strong>
+            from a student analyst and ends as a vote by the Investment Committee.
+          </p>
+          <p class="mb-4">Submit, track, size, and vote on every idea in one place, with fund limits checked before the vote.</p>
+          <a href="#request" class="btn btn-gold btn-lg me-2"><i class="bi bi-pencil-square"></i> Submit a request</a>
+          <a href="#dashboard" class="btn btn-outline-light btn-lg"><i class="bi bi-speedometer2"></i> Open dashboard</a>
+        </div>
+        <div class="col-lg-4">
+          <div class="card text-dark shadow">
+            <div class="card-body">
+              <h2 class="h6 text-uppercase text-muted">Fund at a glance</h2>
+              <ul class="list-unstyled mb-0">
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Assets under management</span><strong id="heroNav">$1.25M</strong></li>
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Student analysts</span><strong>28</strong></li>
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Sector teams</span><strong>5</strong></li>
+                <li class="d-flex justify-content-between border-bottom py-2"><span>Committee meets</span><strong>Thursdays</strong></li>
+                <li class="d-flex justify-content-between py-2"><span>Open requests</span><strong id="heroOpenCount">0</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         NEW INNOVATION 1 (v3): LIVE PROCESS DASHBOARD WITH SLA ALERTS
+         Turns the pipeline data into management information: KPIs, a live
+         process map with the number of requests at each stage, and a list of
+         requests that have exceeded the service-level time for their stage.
+         PMs and the committee chair can see bottlenecks without asking.
+         ===================================================================== -->
+    <section id="dashboard" class="py-5">
+      <div class="container">
+        <h2 class="section-title mb-1">Process Dashboard <span class="badge badge-new">NEW</span></h2>
+        <p class="text-muted">Live view of the research-to-trade process. Click any stage to see its requests.</p>
+
+        <!-- KPI cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3"><div class="card kpi-card shadow-sm h-100"><div class="card-body">
+            <div class="kpi-label">Open requests</div><div class="kpi-value" id="kpiOpen">0</div>
+            <div class="small text-muted" id="kpiOpenSub"></div></div></div></div>
+          <div class="col-6 col-lg-3"><div class="card kpi-card shadow-sm h-100"><div class="card-body">
+            <div class="kpi-label">Over SLA</div><div class="kpi-value text-danger" id="kpiStalled">0</div>
+            <div class="small text-muted">past the time limit for their stage</div></div></div></div>
+          <div class="col-6 col-lg-3"><div class="card kpi-card shadow-sm h-100"><div class="card-body">
+            <div class="kpi-label">Approval rate</div><div class="kpi-value" id="kpiApproval">&ndash;</div>
+            <div class="small text-muted" id="kpiApprovalSub"></div></div></div></div>
+          <div class="col-6 col-lg-3"><div class="card kpi-card shadow-sm h-100"><div class="card-body">
+            <div class="kpi-label">Avg. idea-to-decision</div><div class="kpi-value" id="kpiCycle">&ndash;</div>
+            <div class="small text-muted">days, decided requests</div></div></div></div>
+        </div>
+
+        <!-- Live process map -->
+        <h3 class="h6 text-uppercase text-muted">Live process map</h3>
+        <div class="process-map mb-4" id="processMap"></div>
+
+        <div class="row g-3">
+          <!-- SLA alerts -->
+          <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white"><strong><i class="bi bi-alarm text-danger"></i> Requests over SLA</strong></div>
+              <ul class="list-group list-group-flush" id="stalledList"></ul>
+            </div>
+          </div>
+          <!-- Workload by sector team -->
+          <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white"><strong><i class="bi bi-bar-chart"></i> Open requests by sector team</strong></div>
+              <div class="card-body" id="sectorLoad"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="improvement-note p-3 rounded small mt-3">
+          <h3 class="h6"><i class="bi bi-lightbulb"></i> How this improves process quality</h3>
+          <p class="mb-1"><strong>Management visibility:</strong> each stage now has a service-level time
+            (PM assigns within 2 days, research within 14, and so on). The dashboard flags any request that misses
+            it, so bottlenecks are found in minutes instead of at the end of the semester. Cycle time and approval
+            rate give the faculty advisor measurable process KPIs for the first time.</p>
+          <p class="mb-0"><em>Type of change:</em> structure (SLA rules added to each stage) and resources
+            (a dashboard replaces informal status questions).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ABOUT THE PROCESS ===================== -->
+    <section id="about" class="py-5 bg-white">
+      <div class="container">
+        <h2 class="section-title mb-3">About the Process</h2>
+        <p class="col-lg-9">
+          The research request process turns a stock idea into an investment decision. It protects the fund by
+          making sure every purchase is researched, reviewed by a portfolio manager, checked against fund limits,
+          and approved by the Investment Committee before any money is committed.
+        </p>
+
+        <!-- Who uses the process -->
+        <div class="row g-3 my-3">
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-person-badge fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Student Analysts</h3>
+              <p class="small mb-0">Propose stock ideas, build valuation models, and present pitches.</p>
+            </div></div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-diagram-3 fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Sector Portfolio Managers</h3>
+              <p class="small mb-0">Approve requests, assign coverage, and check the fund's position limits.</p>
+            </div></div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-people fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Investment Committee</h3>
+              <p class="small mb-0">Hears pitches every Thursday and votes to buy, hold, or decline.</p>
+            </div></div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm"><div class="card-body">
+              <i class="bi bi-mortarboard fs-3 text-primary"></i>
+              <h3 class="h6 mt-2">Faculty Advisor &amp; Foundation</h3>
+              <p class="small mb-0">Oversee the fund and receive the semester performance report.</p>
+            </div></div>
+          </div>
+        </div>
+
+        <!-- Process steps (v3: steps 4 and 5 are new and move the limit check before the vote) -->
+        <h3 class="h5 mt-4 mb-3">How a request moves through the fund</h3>
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="d-flex gap-3 mb-3"><span class="step-num">1</span>
+              <div><strong>Submit the online request form.</strong> <span class="badge badge-v2">v2</span>
+                The form checks your entries, flags stocks already being researched, and routes the request to
+                your sector PM automatically.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">2</span>
+              <div><strong>Track your request.</strong> <span class="badge badge-v2">v2</span>
+                The PM moves it through each stage in the Pipeline tracker. <span class="badge badge-new">NEW</span>
+                Every stage change is time-stamped, and requests over their time limit are flagged.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">3</span>
+              <div><strong>Complete the research.</strong> Build your model and pitch deck in your own Google Drive
+                folder.</div></div>
+          </div>
+          <div class="col-lg-6">
+            <div class="d-flex gap-3 mb-3"><span class="step-num">4</span>
+              <div><strong>Run the pre-trade compliance check.</strong> <span class="badge badge-new">NEW</span>
+                Size the position against the fund's live holdings and limits <em>before</em> the pitch, and attach
+                the result to the request.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">5</span>
+              <div><strong>Score and vote.</strong> <span class="badge badge-new">NEW</span>
+                Committee members score the pitch on a weighted rubric and record the vote online. A decision memo
+                is generated automatically, replacing hand-written minutes.</div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">6</span>
+              <div><strong>Trade.</strong> The trader places the order straight from the decision memo, which
+                already lists the approved size.</div></div>
+          </div>
+        </div>
+
+        <!-- Simple inputs/outputs summary of the process -->
+        <div class="card mt-3 border-0 shadow-sm bg-light">
+          <div class="card-body">
+            <div class="row small">
+              <div class="col-md-3"><strong>Inputs:</strong> stock ideas, market data, fund holdings and limits</div>
+              <div class="col-md-3"><strong>Resources:</strong> analysts, PMs, request form, pipeline tracker,
+                <u>compliance check, scorecard, dashboard</u></div>
+              <div class="col-md-3"><strong>Outputs:</strong> approved or declined pitches, sized trades, decision memos, KPIs</div>
+              <div class="col-md-3"><strong>Customers:</strong> the foundation, faculty advisor, fund members</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         v2 FEATURE: ONLINE RESEARCH REQUEST FORM WITH VALIDATION
+         (kept from Draft 2; new requests now also start a time-stamped history)
+         ===================================================================== -->
+    <section id="request" class="py-5">
+      <div class="container">
+        <h2 class="section-title mb-1">Submit a Research Request <span class="badge badge-v2">v2</span></h2>
+        <p class="text-muted">All fields are required. Your request is routed to your sector PM as soon as you submit.</p>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <form id="requestForm" class="card shadow-sm" novalidate>
+              <div class="card-body row g-3">
+                <div class="col-md-6">
+                  <label for="analystName" class="form-label">Analyst name</label>
+                  <input type="text" class="form-control" id="analystName" required minlength="3" placeholder="First and last name">
+                  <div class="invalid-feedback">Enter your first and last name.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="analystEmail" class="form-label">University email</label>
+                  <input type="email" class="form-control" id="analystEmail" required placeholder="name@university.edu">
+                  <div class="invalid-feedback">Use your university (.edu) email address.</div>
+                </div>
+                <div class="col-md-4">
+                  <label for="ticker" class="form-label">Ticker</label>
+                  <input type="text" class="form-control text-uppercase" id="ticker" required maxlength="5" placeholder="e.g. NVDA" autocomplete="off">
+                  <div class="invalid-feedback" id="tickerFeedback">Enter a 1&ndash;5 letter ticker.</div>
+                  <div class="form-text" id="tickerHint">We check the pipeline for duplicates as you type.</div>
+                </div>
+                <div class="col-md-8">
+                  <label for="company" class="form-label">Company name</label>
+                  <input type="text" class="form-control" id="company" required minlength="2" placeholder="e.g. NVIDIA Corporation">
+                  <div class="invalid-feedback">Enter the company name.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="sector" class="form-label">Sector team</label>
+                  <select class="form-select" id="sector" required>
+                    <option value="">Choose a sector&hellip;</option>
+                    <option>Technology</option>
+                    <option>Healthcare</option>
+                    <option>Financials</option>
+                    <option>Energy</option>
+                    <option>Consumer</option>
+                  </select>
+                  <div class="invalid-feedback">Choose the sector team that covers this stock.</div>
+                  <div class="form-text" id="routeHint">&nbsp;</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="requestType" class="form-label">Request type</label>
+                  <select class="form-select" id="requestType" required>
+                    <option value="">Choose a type&hellip;</option>
+                    <option>New buy idea</option>
+                    <option>Sell review of a holding</option>
+                    <option>Coverage update</option>
+                  </select>
+                  <div class="invalid-feedback">Choose a request type.</div>
+                </div>
+                <div class="col-12">
+                  <label for="thesis" class="form-label">Investment thesis</label>
+                  <textarea class="form-control" id="thesis" rows="3" required minlength="40" maxlength="500"
+                            placeholder="In 2&ndash;3 sentences: why this stock, why now, and what could go wrong."></textarea>
+                  <div class="invalid-feedback">Write at least 40 characters so the PM can evaluate the idea.</div>
+                  <div class="form-text text-end" id="thesisCount">0 / 500</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="targetDate" class="form-label">Target committee meeting</label>
+                  <input type="date" class="form-control" id="targetDate" required>
+                  <div class="invalid-feedback">Choose a Thursday at least 7 days from today.</div>
+                </div>
+                <div class="col-12">
+                  <div id="formAlert" class="alert d-none mb-0" role="alert"></div>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                  <button type="submit" class="btn btn-gold"><i class="bi bi-send"></i> Submit request</button>
+                  <button type="reset" class="btn btn-outline-secondary">Clear</button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="col-lg-4">
+            <div class="improvement-note p-3 rounded small">
+              <h3 class="h6"><i class="bi bi-lightbulb"></i> How this improves the process</h3>
+              <ul class="mb-2 ps-3">
+                <li><strong>Consistent inputs:</strong> every request includes the ticker, sector, thesis, and target meeting.</li>
+                <li><strong>Fewer errors:</strong> validation blocks bad tickers, non-university emails, and unrealistic dates.</li>
+                <li><strong>No duplicate work:</strong> the form stops a second analyst from researching a covered stock.</li>
+                <li><strong>Automatic routing:</strong> the sector team determines the PM, removing a 2&ndash;4 day wait.</li>
+              </ul>
+              <p class="mb-0"><em>Type of change:</em> structure and resources.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         v2 FEATURE: PIPELINE TRACKER
+         NEW IN v3: one-click stage actions with a time-stamped history (audit
+         trail), days-in-stage with SLA flags, and CSV export for the advisor.
+         ===================================================================== -->
+    <section id="pipeline" class="py-5 bg-white">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+          <div>
+            <h2 class="section-title mb-1">Research Pipeline Tracker <span class="badge badge-v2">v2</span></h2>
+            <p class="text-muted mb-0">Every request and its current stage. <span class="badge badge-new">NEW</span>
+              Use the action buttons to move a request forward; each change is time-stamped.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-primary" id="exportCsv"><i class="bi bi-download"></i> Export CSV</button>
+            <button class="btn btn-sm btn-outline-secondary" id="resetData"><i class="bi bi-arrow-counterclockwise"></i> Reset sample data</button>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3" id="statusChips"></div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="search" class="form-control" id="searchBox" placeholder="Search ticker, company, analyst, or PM">
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <select class="form-select" id="sectorFilter" aria-label="Filter by sector">
+              <option value="">All sectors</option>
+              <option>Technology</option><option>Healthcare</option><option>Financials</option>
+              <option>Energy</option><option>Consumer</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <select class="form-select" id="statusFilter" aria-label="Filter by status">
+              <option value="">All statuses</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="pipelineTable">
+              <thead class="table-light">
+                <tr>
+                  <th>Ticker</th><th>Company</th><th>Sector</th><th>Analyst / PM</th>
+                  <th>Status</th><th class="text-end">Days in stage</th><th>Compliance</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="pipelineBody"></tbody>
+            </table>
+          </div>
+          <div class="card-footer small text-muted" id="resultCount"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         NEW INNOVATION 2 (v3): PRE-TRADE COMPLIANCE & POSITION-SIZING CHECK
+         Connects two business areas: the research pipeline (what analysts want
+         to buy) and portfolio management (what the fund already owns and its
+         investment policy limits). The check runs BEFORE the committee vote,
+         instead of after it in a spreadsheet, and recommends the largest
+         compliant position size.
+         ===================================================================== -->
+    <section id="compliance" class="py-5">
+      <div class="container">
+        <h2 class="section-title mb-1">Pre-Trade Compliance &amp; Position Sizing <span class="badge badge-new">NEW</span></h2>
+        <p class="text-muted">Pick a request, enter a proposed size, and see the trade's effect on the fund before it reaches the committee.</p>
+
+        <div class="row g-4">
+          <!-- Inputs -->
+          <div class="col-lg-5">
+            <div class="card shadow-sm">
+              <div class="card-body">
+                <div class="mb-3">
+                  <label for="ccRequest" class="form-label">Request</label>
+                  <select class="form-select" id="ccRequest"></select>
+                  <div class="form-text">Requests in research or ready for committee.</div>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label for="ccPrice" class="form-label">Share price ($)</label>
+                    <input type="number" class="form-control" id="ccPrice" min="0.01" step="0.01" placeholder="e.g. 350.00">
+                  </div>
+                  <div class="col-6">
+                    <label for="ccShares" class="form-label">Shares</label>
+                    <input type="number" class="form-control" id="ccShares" min="1" step="1" placeholder="e.g. 150">
+                  </div>
+                </div>
+                <p class="mb-3">Proposed allocation: <strong id="ccAlloc">$0</strong></p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button class="btn btn-outline-primary" id="ccMax" type="button" disabled><i class="bi bi-magic"></i> Use largest compliant size</button>
+                  <button class="btn btn-gold" id="ccAttach" type="button" disabled><i class="bi bi-paperclip"></i> Attach to request</button>
+                </div>
+                <div id="ccAttachMsg" class="small mt-2"></div>
+              </div>
+            </div>
+            <div class="card shadow-sm mt-3">
+              <div class="card-body small">
+                <h3 class="h6">Investment policy limits</h3>
+                <ul class="mb-0 ps-3">
+                  <li>Single position &le; <strong>8%</strong> of fund value</li>
+                  <li>Any sector &le; <strong>25%</strong> of fund value</li>
+                  <li>Cash reserve after the trade &ge; <strong>2%</strong> of fund value</li>
+                </ul>
+                <p class="text-muted mb-0 mt-2" id="fundAsOf"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results -->
+          <div class="col-lg-7">
+            <div class="card shadow-sm mb-3">
+              <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Compliance result</strong><span id="ccOverall" class="badge bg-secondary">Enter a size</span>
+              </div>
+              <div class="card-body" id="ccResult">
+                <p class="text-muted mb-0">Choose a request and enter a share price and share count to run the check.</p>
+              </div>
+            </div>
+            <div class="card shadow-sm">
+              <div class="card-header bg-white"><strong>Sector exposure</strong>
+                <span class="small text-muted ms-2"><span class="d-inline-block align-middle" style="width:10px;height:10px;background:var(--fund-navy)"></span> current
+                <span class="d-inline-block align-middle ms-2" style="width:10px;height:10px;background:var(--fund-gold)"></span> this trade
+                <span class="d-inline-block align-middle ms-2" style="width:2px;height:10px;background:#dc3545"></span> 25% cap</span></div>
+              <div class="card-body" id="ccSectors"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="improvement-note p-3 rounded small mt-3">
+          <h3 class="h6"><i class="bi bi-lightbulb"></i> How this improves process quality</h3>
+          <p class="mb-1"><strong>Integration and error prevention:</strong> in Drafts 1 and 2 the PM checked fund
+            limits in a separate holdings spreadsheet <em>after</em> the committee voted, so an approved idea could
+            still be blocked or resized at the last minute. This tool joins the research request to the fund's
+            holdings and policy, flags any breach before the pitch, and calculates the largest size that fits.
+            The committee now votes on a specific, compliant trade.</p>
+          <p class="mb-0"><em>Type of change:</em> structure (the limit check moves from after the vote to before it)
+            and resources (a decision-support calculator replaces the manual spreadsheet check).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         NEW INNOVATION 3 (v3): COMMITTEE SCORECARD, DIGITAL VOTE, AND MEMO
+         Replaces the show-of-hands vote and hand-written minutes. Members score
+         each pitch on a weighted rubric, the vote is checked against quorum and
+         the compliance result, and a decision memo is generated for the trader
+         and faculty advisor. The pipeline status updates automatically.
+         ===================================================================== -->
+    <section id="committee" class="py-5 bg-white">
+      <div class="container">
+        <h2 class="section-title mb-1">Committee Scorecard &amp; Vote <span class="badge badge-new">NEW</span></h2>
+        <p class="text-muted">For pitches marked <em>Ready for Committee</em>. The decision updates the pipeline and creates a memo.</p>
+
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="card shadow-sm mb-3">
+              <div class="card-body">
+                <label for="icRequest" class="form-label">Pitch</label>
+                <select class="form-select mb-3" id="icRequest"></select>
+                <div id="icSummary" class="small"></div>
+              </div>
+            </div>
+            <div class="card shadow-sm">
+              <div class="card-body">
+                <h3 class="h6">Committee vote <span class="text-muted small">(7 voting members, quorum 5)</span></h3>
+                <div class="row g-2">
+                  <div class="col-4"><label for="voteFor" class="form-label small">For</label>
+                    <input type="number" class="form-control" id="voteFor" min="0" max="7" value="0"></div>
+                  <div class="col-4"><label for="voteAgainst" class="form-label small">Against</label>
+                    <input type="number" class="form-control" id="voteAgainst" min="0" max="7" value="0"></div>
+                  <div class="col-4"><label for="voteAbstain" class="form-label small">Abstain</label>
+                    <input type="number" class="form-control" id="voteAbstain" min="0" max="7" value="0"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="card shadow-sm">
+              <div class="card-body">
+                <h3 class="h6">Weighted pitch scorecard <span class="text-muted small">(1 = weak, 5 = excellent)</span></h3>
+                <div id="icCriteria"></div>
+                <div class="d-flex justify-content-between align-items-end mt-2">
+                  <span>Weighted score</span><span class="fs-4 fw-bold" id="icScore">3.0 / 5</span>
+                </div>
+                <div class="progress mb-3" role="progressbar" aria-label="Weighted score">
+                  <div class="progress-bar" id="icScoreBar" style="width:60%"></div>
+                </div>
+
+                <h3 class="h6">Decision rules</h3>
+                <ul class="check-list ps-0 small" id="icChecklist"></ul>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                  <div>Outcome: <span id="icOutcome" class="badge bg-secondary fs-6">&ndash;</span></div>
+                  <button class="btn btn-gold" id="icRecord" type="button" disabled><i class="bi bi-check2-square"></i> Record decision &amp; create memo</button>
+                </div>
+                <div id="icMsg" class="small text-muted mt-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="improvement-note p-3 rounded small mt-3">
+          <h3 class="h6"><i class="bi bi-lightbulb"></i> How this improves process quality</h3>
+          <p class="mb-1"><strong>Better, documented decisions:</strong> a weighted rubric makes every pitch judged on the
+            same criteria, the system enforces quorum and blocks approval of any trade that fails the compliance
+            check, and the memo gives the trader the exact approved size. Decisions and their reasons are stored
+            with the request, so the faculty advisor has an audit trail without reading meeting minutes.</p>
+          <p class="mb-0"><em>Type of change:</em> structure (new decision rules and an automatic hand-off to
+            trading) and resources (digital scorecard and memo replace a show of hands and minutes).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROCESS UPDATES / CURRENT INFORMATION ===================== -->
+    <section id="updates" class="py-5">
+      <div class="container">
+        <h2 class="section-title mb-3">Process Updates</h2>
+        <p class="text-muted small">Last updated by the portfolio management team on Monday, October 26.</p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="list-group shadow-sm">
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>Compliance check required</strong><span class="badge badge-new">NEW</span></div>
+                <p class="small mb-0">Starting Nov 5, a pitch cannot be approved unless a passing
+                  <a href="#compliance">pre-trade compliance check</a> is attached.</p>
+              </div>
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>Pitch deadline reminder</strong><span class="badge bg-warning text-dark">Weekly</span></div>
+                <p class="small mb-0">Decks for Thursday's committee meeting are due to the chair by Tuesday at 5 p.m.</p>
+              </div>
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>Coverage list replaced</strong><span class="badge badge-v2">v2</span></div>
+                <p class="small mb-0">Use the live <a href="#pipeline">Pipeline tracker</a> to see what is being researched.</p>
+              </div>
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>Fund limits</strong><span class="badge bg-secondary">Policy</span></div>
+                <p class="small mb-0">No single stock may exceed 8% of the fund and no sector may exceed 25%;
+                  keep at least 2% in cash.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <h3 class="h6">Upcoming committee meetings</h3>
+                <table class="table table-sm small mb-0">
+                  <thead><tr><th>Date</th><th>Agenda</th></tr></thead>
+                  <tbody>
+                    <tr><td>Thu, Nov 5</td><td>Technology &amp; Healthcare pitches</td></tr>
+                    <tr><td>Thu, Nov 12</td><td>Financials &amp; Energy pitches</td></tr>
+                    <tr><td>Thu, Nov 19</td><td>Consumer pitches, mid-semester rebalance</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACT ===================== -->
+    <section id="contact" class="py-5 bg-white">
+      <div class="container">
+        <h2 class="section-title mb-3">Contact</h2>
+        <p>Questions about a request? Email the right person directly.</p>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100"><div class="card-body">
+              <h3 class="h6">Portfolio Manager</h3>
+              <p class="small mb-1">Coverage questions (new requests go through the form)</p>
+              <a href="mailto:pm@summitridgesif.org">pm@summitridgesif.org</a>
+            </div></div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100"><div class="card-body">
+              <h3 class="h6">Investment Committee Chair</h3>
+              <p class="small mb-1">Pitch decks and meeting agenda</p>
+              <a href="mailto:committee@summitridgesif.org">committee@summitridgesif.org</a>
+            </div></div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100"><div class="card-body">
+              <h3 class="h6">Faculty Advisor</h3>
+              <p class="small mb-1">Policy questions and fund oversight</p>
+              <a href="mailto:advisor@summitridgesif.org">advisor@summitridgesif.org</a>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <p class="mb-0 small">&copy; 2026 Summit Ridge Student Investment Fund &middot; Version 3 (Innovative Process)</p>
+      <div class="d-flex gap-3 fs-5">
+        <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+        <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+        <a href="mailto:pm@summitridgesif.org" aria-label="Email"><i class="bi bi-envelope-fill"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== NEW IN v3: DETAIL / MEMO MODAL ===================== -->
+  <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="detailTitle">Details</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="detailBody"></div>
+        <div class="modal-footer">
+          <span class="small text-muted me-auto" id="copyMsg"></span>
+          <button type="button" class="btn btn-outline-primary d-none" id="detailCopy"><i class="bi bi-clipboard"></i> Copy memo</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS bundle (navbar toggle, dropdown, and modal) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+  /* =====================================================================
+     CONFIGURATION: routing, stages, SLAs, fund holdings, and policy
+     ===================================================================== */
+  const STORAGE_KEY = 'sif_v3_requests';
+
+  const PM_BY_SECTOR = {
+    Technology: 'Maya Chen',
+    Healthcare: 'Daniel Ortiz',
+    Financials: 'Priya Natarajan',
+    Energy: 'Jordan Blake',
+    Consumer: 'Alexis Romero'
+  };
+  const SECTORS = Object.keys(PM_BY_SECTOR);
+
+  const OPEN_STAGES = ['Submitted', 'Assigned', 'In Research', 'Ready for Committee'];
+  const STATUSES = [...OPEN_STAGES, 'Approved', 'Declined'];
+  const CLOSED = ['Approved', 'Declined'];
+  const STATUS_STYLE = {
+    'Submitted': 'bg-secondary',
+    'Assigned': 'bg-info text-dark',
+    'In Research': 'bg-primary',
+    'Ready for Committee': 'bg-warning text-dark',
+    'Approved': 'bg-success',
+    'Declined': 'bg-danger'
+  };
+
+  // NEW IN v3: service-level time (days) allowed in each open stage, and who owns that stage
+  const SLA_DAYS = { 'Submitted': 2, 'Assigned': 3, 'In Research': 14, 'Ready for Committee': 7 };
+  const STAGE_OWNER = { 'Submitted': 'PM', 'Assigned': 'PM', 'In Research': 'Analyst', 'Ready for Committee': 'Committee chair' };
+  const NEXT_STAGE = { 'Submitted': 'Assigned', 'Assigned': 'In Research', 'In Research': 'Ready for Committee' };
+  const ADVANCE_LABEL = { 'Submitted': 'Assign', 'Assigned': 'Start research', 'In Research': 'Mark ready' };
+
+  // NEW IN v3: sample fund holdings (market values) and investment policy
+  const FUND = {
+    asOf: 'Sample holdings as of Friday, Oct 30 close',
+    cash: 90000,
+    holdings: [
+      { ticker: 'MSFT', sector: 'Technology', value: 98000 },
+      { ticker: 'AAPL', sector: 'Technology', value: 92000 },
+      { ticker: 'NVDA', sector: 'Technology', value: 100000 },
+      { ticker: 'UNH',  sector: 'Healthcare', value: 85000 },
+      { ticker: 'JNJ',  sector: 'Healthcare', value: 75000 },
+      { ticker: 'DXCM', sector: 'Healthcare', value: 70000 },
+      { ticker: 'JPM',  sector: 'Financials', value: 95000 },
+      { ticker: 'V',    sector: 'Financials', value: 85000 },
+      { ticker: 'SCHW', sector: 'Financials', value: 70000 },
+      { ticker: 'XOM',  sector: 'Energy',     value: 90000 },
+      { ticker: 'NEE',  sector: 'Energy',     value: 60000 },
+      { ticker: 'COST', sector: 'Consumer',   value: 95000 },
+      { ticker: 'HD',   sector: 'Consumer',   value: 80000 },
+      { ticker: 'NKE',  sector: 'Consumer',   value: 65000 }
+    ]
+  };
+  const NAV = FUND.cash + FUND.holdings.reduce((s, h) => s + h.value, 0);
+  const POLICY = { maxPosition: 0.08, maxSector: 0.25, minCash: 0.02, committeeSize: 7, quorum: 5, minScore: 3.0 };
+
+  // NEW IN v3: weighted scorecard criteria
+  const CRITERIA = [
+    { key: 'thesis',    label: 'Investment thesis', weight: 0.30 },
+    { key: 'valuation', label: 'Valuation',         weight: 0.30 },
+    { key: 'risk',      label: 'Risk assessment',   weight: 0.20 },
+    { key: 'catalyst',  label: 'Catalyst & timing', weight: 0.20 }
+  ];
+
+  /* =====================================================================
+     HELPERS
+     ===================================================================== */
+  const $ = id => document.getElementById(id);
+  const DAY = 86400000;
+  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+  const pct = n => (n * 100).toFixed(1) + '%';
+  const fmtDate = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const daysAgo = n => new Date(Date.now() - n * DAY).toISOString();
+  const daysSince = iso => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / DAY));
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // Days in stage are measured from the last real stage change (attachment notes are skipped)
+  const stageSince = r => r.history.filter(h => !h.info).slice(-1)[0].at;
+  const daysInStage = r => daysSince(stageSince(r));
+  const isOverSla = r => !CLOSED.includes(r.status) && daysInStage(r) > SLA_DAYS[r.status];
+  const scoreOf = scores => CRITERIA.reduce((s, c) => s + c.weight * scores[c.key], 0);
+
+  /* =====================================================================
+     DATA LAYER: sample data with a time-stamped history for each request
+     ===================================================================== */
+  function buildHistory(status, ageDays, inStageDays) {
+    const path = CLOSED.includes(status) ? [...OPEN_STAGES, status] : OPEN_STAGES.slice(0, OPEN_STAGES.indexOf(status) + 1);
+    const n = path.length;
+    return path.map((s, i) => ({
+      status: s,
+      at: daysAgo(n === 1 ? ageDays : ageDays - (ageDays - inStageDays) * i / (n - 1))
+    }));
+  }
+
+  function sampleRequests() {
+    const rows = [
+      ['SIF-1018', 'AMD',  'Advanced Micro Devices',  'Technology', 'Ethan Park',     'In Research', 16, 15],
+      ['SIF-1019', 'LLY',  'Eli Lilly and Company',   'Healthcare', 'Sofia Martinez', 'Ready for Committee', 14, 3],
+      ['SIF-1020', 'SCHW', 'Charles Schwab',          'Financials', 'Marcus Lee',     'Approved', 21, 6],
+      ['SIF-1021', 'CRM',  'Salesforce',              'Technology', 'Hannah Brooks',  'Declined', 19, 8],
+      ['SIF-1022', 'ENPH', 'Enphase Energy',          'Energy',     'Tyler Nguyen',   'Assigned', 9, 5],
+      ['SIF-1023', 'SBUX', 'Starbucks',               'Consumer',   'Grace Kim',      'In Research', 11, 7],
+      ['SIF-1024', 'VRTX', 'Vertex Pharmaceuticals',  'Healthcare', 'Liam Carter',    'Submitted', 2, 2],
+      ['SIF-1025', 'ADBE', 'Adobe',                   'Technology', 'Olivia Reed',    'Ready for Committee', 12, 2],
+      ['SIF-1026', 'CMG',  'Chipotle Mexican Grill',  'Consumer',   'Noah Bennett',   'Submitted', 1, 1],
+      ['SIF-1027', 'COP',  'ConocoPhillips',          'Energy',     'Ava Thompson',   'In Research', 8, 4],
+      ['SIF-1028', 'AXP',  'American Express',        'Financials', 'Mason Hill',     'Assigned', 4, 1],
+      ['SIF-1029', 'DXCM', 'DexCom',                  'Healthcare', 'Chloe Adams',    'Approved', 25, 10],
+      ['SIF-1030', 'MCD',  "McDonald's",              'Consumer',   'Ella Rivera',    'Submitted', 4, 4]
+    ];
+    const theses = {
+      LLY: 'GLP-1 demand is still supply-constrained; new capacity coming online should lift revenue faster than consensus. Key risk is pricing pressure from Medicare negotiation.',
+      ADBE: 'AI features in Creative Cloud support pricing power and the stock trades below its five-year average P/E. Key risk is generative-AI competitors eroding the low end.'
+    };
+    // Past decisions for the closed requests (used by KPIs and the memo history)
+    const past = {
+      SCHW: { scores: { thesis: 4, valuation: 4, risk: 4, catalyst: 5 }, votes: { for: 6, against: 1, abstain: 0 }, price: 80, shares: 875, posPct: 0.056, sectorPct: 0.200, cashPct: 0.072 },
+      CRM:  { scores: { thesis: 3, valuation: 2, risk: 2, catalyst: 3 }, votes: { for: 2, against: 4, abstain: 1 }, price: 250, shares: 80, posPct: 0.016, sectorPct: 0.248, cashPct: 0.056 },
+      DXCM: { scores: { thesis: 4, valuation: 3, risk: 4, catalyst: 4 }, votes: { for: 5, against: 2, abstain: 0 }, price: 70, shares: 1000, posPct: 0.056, sectorPct: 0.184, cashPct: 0.128 }
+    };
+    return rows.map(([id, ticker, company, sector, analyst, status, age, inStage]) => {
+      const r = {
+        id, ticker, company, sector, analyst, pm: PM_BY_SECTOR[sector], status,
+        submitted: daysAgo(age), thesis: theses[ticker] || '', history: buildHistory(status, age, inStage),
+        compliance: null, decision: null
+      };
+      const p = past[ticker];
+      if (p) {
+        const decidedAt = stageSince(r);
+        r.compliance = { price: p.price, shares: p.shares, alloc: p.price * p.shares, posPct: p.posPct, sectorPct: p.sectorPct,
+                         cashPct: p.cashPct, pass: true, at: decidedAt };
+        r.decision = { outcome: status, scores: p.scores, score: scoreOf(p.scores), votes: p.votes, at: decidedAt };
+      }
+      return r;
+    });
+  }
+
+  function loadRequests() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* storage blocked: fall back to sample data */ }
+    return sampleRequests();
+  }
+  function saveRequests() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(requests)); } catch (e) { /* ignore */ }
+  }
+
+  let requests = loadRequests();
+  const byId = id => requests.find(r => r.id === id);
+  const findActiveRequest = ticker => requests.find(r => r.ticker === ticker && !CLOSED.includes(r.status));
+
+  function setStatus(r, status, note) {
+    r.status = status;
+    r.history.push({ status, at: new Date().toISOString(), note: note || '' });
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderPipeline();
+    renderComplianceOptions();
+    renderCommitteeOptions();
+    runCompliance();
+    renderCommitteeSummary();
+    $('heroOpenCount').textContent = requests.filter(r => !CLOSED.includes(r.status)).length;
+  }
+
+  /* =====================================================================
+     NEW INNOVATION 1: DASHBOARD (KPIs, live process map, SLA alerts)
+     ===================================================================== */
+  function renderDashboard() {
+    const open = requests.filter(r => !CLOSED.includes(r.status));
+    const decided = requests.filter(r => CLOSED.includes(r.status));
+    const approved = decided.filter(r => r.status === 'Approved');
+    const stalled = open.filter(isOverSla).sort((a, b) => (daysInStage(b) - SLA_DAYS[b.status]) - (daysInStage(a) - SLA_DAYS[a.status]));
+
+    $('kpiOpen').textContent = open.length;
+    $('kpiOpenSub').textContent = open.filter(r => r.status === 'Ready for Committee').length + ' ready for committee';
+    $('kpiStalled').textContent = stalled.length;
+    $('kpiApproval').textContent = decided.length ? Math.round(100 * approved.length / decided.length) + '%' : '–';
+    $('kpiApprovalSub').textContent = `${approved.length} approved of ${decided.length} decided`;
+    const cycles = decided.map(r => (new Date(stageSince(r)) - new Date(r.submitted)) / DAY);
+    $('kpiCycle').textContent = cycles.length ? (cycles.reduce((a, b) => a + b, 0) / cycles.length).toFixed(1) : '–';
+
+    // Live process map: one box per stage plus a "Decided" box
+    const boxes = OPEN_STAGES.map(s => {
+      const inStage = open.filter(r => r.status === s);
+      const late = inStage.filter(isOverSla).length;
+      return `<div class="stage-box shadow-sm ${late ? 'has-stalled' : ''}" data-stage="${s}" title="Show ${s} requests">
+          <div class="small text-muted">${s}</div>
+          <div class="count">${inStage.length}</div>
+          <div class="small">SLA ${SLA_DAYS[s]} days &middot; ${STAGE_OWNER[s]}</div>
+          ${late ? `<span class="badge bg-danger mt-1">${late} over SLA</span>` : '<span class="badge bg-success-subtle text-success mt-1">On time</span>'}
+        </div>`;
+    });
+    boxes.push(`<div class="stage-box shadow-sm" data-stage="Approved" title="Show approved requests">
+        <div class="small text-muted">Decided</div>
+        <div class="count">${decided.length}</div>
+        <div class="small"><span class="text-success">${approved.length} approved</span> &middot; <span class="text-danger">${decided.length - approved.length} declined</span></div>
+      </div>`);
+    $('processMap').innerHTML = boxes.join('<div class="stage-arrow"><i class="bi bi-chevron-right"></i></div>');
+    $('processMap').querySelectorAll('.stage-box').forEach(b => b.addEventListener('click', () => {
+      $('searchBox').value = ''; $('sectorFilter').value = '';
+      $('statusFilter').value = b.dataset.stage;
+      renderPipeline();
+      $('pipeline').scrollIntoView({ behavior: 'smooth' });
+    }));
+
+    // SLA alert list
+    $('stalledList').innerHTML = stalled.length ? stalled.map(r => {
+      const over = daysInStage(r) - SLA_DAYS[r.status];
+      const owner = STAGE_OWNER[r.status] === 'PM' ? r.pm : STAGE_OWNER[r.status] === 'Analyst' ? r.analyst : 'Committee chair';
+      return `<li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+          <div><strong>${esc(r.ticker)}</strong> <span class="badge ${STATUS_STYLE[r.status]}">${esc(r.status)}</span>
+            <div class="small text-muted">${daysInStage(r)} days in stage (limit ${SLA_DAYS[r.status]}) &middot; owner: ${esc(owner)}</div></div>
+          <span class="badge bg-danger-subtle text-danger">+${over} day${over === 1 ? '' : 's'}</span>
+        </li>`;
+    }).join('') : '<li class="list-group-item text-success"><i class="bi bi-check-circle"></i> Every open request is within its SLA.</li>';
+
+    // Open requests by sector team
+    const maxLoad = Math.max(1, ...SECTORS.map(s => open.filter(r => r.sector === s).length));
+    $('sectorLoad').innerHTML = SECTORS.map(s => {
+      const n = open.filter(r => r.sector === s).length;
+      return `<div class="mb-2"><div class="d-flex justify-content-between small"><span>${s} <span class="text-muted">(${PM_BY_SECTOR[s]})</span></span><strong>${n}</strong></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${100 * n / maxLoad}%"></div></div></div>`;
+    }).join('');
+  }
+
+  /* =====================================================================
+     v2 FEATURE: REQUEST FORM (validation, duplicate check, routing)
+     ===================================================================== */
+  const form = $('requestForm');
+  const formAlert = $('formAlert');
+  function showAlert(type, html) { formAlert.className = 'alert alert-' + type + ' mb-0'; formAlert.innerHTML = html; }
+  function hideAlert() { formAlert.className = 'alert d-none mb-0'; }
+
+  function validateTargetDate() {
+    const input = $('targetDate');
+    input.setCustomValidity('');
+    if (!input.value) return;
+    const [y, m, d] = input.value.split('-').map(Number);
+    const chosen = new Date(y, m - 1, d);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const daysAhead = Math.round((chosen - today) / DAY);
+    if (chosen.getDay() !== 4 || daysAhead < 7) input.setCustomValidity('Choose a Thursday at least 7 days out');
+  }
+
+  function validateTicker() {
+    const input = $('ticker');
+    input.value = input.value.toUpperCase().replace(/[^A-Z]/g, '');
+    input.setCustomValidity('');
+    input.classList.remove('is-invalid');
+    const hint = $('tickerHint');
+    hint.className = 'form-text';
+    if (!input.value) { hint.textContent = 'We check the pipeline for duplicates as you type.'; return; }
+    const dup = findActiveRequest(input.value);
+    if (dup) {
+      $('tickerFeedback').textContent = `${dup.ticker} is already being researched by ${dup.analyst} (${dup.status}).`;
+      input.setCustomValidity('duplicate');
+      input.classList.add('is-invalid');
+      hint.textContent = '';
+    } else {
+      $('tickerFeedback').textContent = 'Enter a 1–5 letter ticker.';
+      hint.className = 'form-text text-success';
+      hint.innerHTML = `<i class="bi bi-check-circle"></i> No open request for ${esc(input.value)}.`;
+    }
+  }
+
+  function validateEmail() {
+    const input = $('analystEmail');
+    input.setCustomValidity('');
+    if (input.value && !/^[^\s@]+@[^\s@]+\.edu$/i.test(input.value.trim())) input.setCustomValidity('Use a .edu address');
+  }
+
+  $('ticker').addEventListener('input', validateTicker);
+  $('analystEmail').addEventListener('input', validateEmail);
+  $('targetDate').addEventListener('change', validateTargetDate);
+  $('thesis').addEventListener('input', () => { $('thesisCount').textContent = $('thesis').value.length + ' / 500'; });
+  $('sector').addEventListener('change', () => {
+    const pm = PM_BY_SECTOR[$('sector').value];
+    $('routeHint').innerHTML = pm ? `<i class="bi bi-signpost-split"></i> Routes to <strong>${pm}</strong>, ${esc($('sector').value)} PM` : '&nbsp;';
+  });
+
+  form.addEventListener('reset', () => {
+    form.classList.remove('was-validated');
+    hideAlert();
+    setTimeout(() => { validateTicker(); $('thesisCount').textContent = '0 / 500'; $('routeHint').innerHTML = '&nbsp;'; }, 0);
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    validateTicker(); validateEmail(); validateTargetDate();
+    form.classList.add('was-validated');
+
+    const dup = findActiveRequest($('ticker').value);
+    if (dup) {
+      showAlert('warning', `<i class="bi bi-exclamation-triangle"></i> <strong>Duplicate request blocked.</strong>
+        ${esc(dup.ticker)} is already in the pipeline as ${esc(dup.id)} (${esc(dup.analyst)}, ${esc(dup.status)}).
+        Contact ${esc(dup.analyst)} to collaborate instead of starting new research.`);
+      highlightRow(dup.id);
+      return;
+    }
+    if (!form.checkValidity()) {
+      showAlert('danger', '<i class="bi bi-x-circle"></i> Please fix the highlighted fields before submitting.');
+      return;
+    }
+
+    const nextNum = Math.max(...requests.map(r => Number(r.id.split('-')[1]))) + 1;
+    const sector = $('sector').value;
+    const now = new Date().toISOString();
+    const req = {
+      id: 'SIF-' + nextNum,
+      ticker: $('ticker').value,
+      company: $('company').value.trim(),
+      sector,
+      analyst: $('analystName').value.trim(),
+      email: $('analystEmail').value.trim(),
+      type: $('requestType').value,
+      thesis: $('thesis').value.trim(),
+      targetDate: $('targetDate').value,
+      pm: PM_BY_SECTOR[sector],
+      status: 'Submitted',
+      submitted: now,
+      history: [{ status: 'Submitted', at: now, note: 'Submitted online; routed to ' + PM_BY_SECTOR[sector] }],
+      compliance: null,
+      decision: null
+    };
+    requests.push(req);
+    saveRequests();
+    renderAll();
+
+    form.reset();
+    form.classList.remove('was-validated');
+    setTimeout(() => showAlert('success', `<i class="bi bi-check-circle"></i> <strong>Request ${req.id} submitted.</strong>
+      ${esc(req.ticker)} was routed to ${esc(req.pm)} (${esc(sector)} PM) and now appears in the
+      <a href="#pipeline" class="alert-link">Pipeline tracker</a> and on the dashboard.`), 0);
+    highlightRow(req.id);
+  });
+
+  /* =====================================================================
+     v2 FEATURE + v3 ADDITIONS: PIPELINE TRACKER
+     ===================================================================== */
+  const statusFilter = $('statusFilter');
+  STATUSES.forEach(s => statusFilter.insertAdjacentHTML('beforeend', `<option>${s}</option>`));
+
+  function renderChips() {
+    const chips = $('statusChips');
+    chips.innerHTML = STATUSES.map(s => {
+      const n = requests.filter(r => r.status === s).length;
+      const active = statusFilter.value === s ? ' active' : '';
+      return `<span class="badge rounded-pill status-chip ${STATUS_STYLE[s]}${active}" data-status="${s}">${s} &middot; ${n}</span>`;
+    }).join('');
+    chips.querySelectorAll('.status-chip').forEach(chip => chip.addEventListener('click', () => {
+      statusFilter.value = statusFilter.value === chip.dataset.status ? '' : chip.dataset.status;
+      renderPipeline();
+    }));
+  }
+
+  function complianceBadge(r) {
+    if (!r.compliance) return '<span class="text-muted small">&ndash;</span>';
+    return r.compliance.pass ? '<span class="badge bg-success-subtle text-success"><i class="bi bi-shield-check"></i> Pass</span>'
+                             : '<span class="badge bg-danger-subtle text-danger"><i class="bi bi-shield-x"></i> Fail</span>';
+  }
+
+  function actionButtons(r) {
+    const info = `<button class="btn btn-sm btn-outline-secondary" data-act="history" data-id="${esc(r.id)}" title="History"><i class="bi bi-clock-history"></i></button>`;
+    if (NEXT_STAGE[r.status]) {
+      return `<button class="btn btn-sm btn-outline-primary me-1" data-act="advance" data-id="${esc(r.id)}">${ADVANCE_LABEL[r.status]} <i class="bi bi-chevron-right"></i></button>${info}`;
+    }
+    if (r.status === 'Ready for Committee') {
+      return `<button class="btn btn-sm btn-warning me-1" data-act="vote" data-id="${esc(r.id)}"><i class="bi bi-people"></i> Vote</button>${info}`;
+    }
+    if (r.decision) {
+      return `<button class="btn btn-sm btn-outline-success me-1" data-act="memo" data-id="${esc(r.id)}"><i class="bi bi-file-earmark-text"></i> Memo</button>${info}`;
+    }
+    return info;
+  }
+
+  function renderPipeline() {
+    const q = $('searchBox').value.trim().toLowerCase();
+    const sector = $('sectorFilter').value;
+    const status = statusFilter.value;
+
+    const rows = requests
+      .filter(r => !sector || r.sector === sector)
+      .filter(r => !status || r.status === status)
+      .filter(r => !q || [r.ticker, r.company, r.analyst, r.pm, r.id].join(' ').toLowerCase().includes(q))
+      .sort((a, b) => new Date(b.submitted) - new Date(a.submitted));
+
+    $('pipelineBody').innerHTML = rows.length ? rows.map(r => {
+      const late = isOverSla(r);
+      const stageDays = CLOSED.includes(r.status) ? '<span class="text-muted">&ndash;</span>'
+        : `<span class="${late ? 'text-danger fw-bold' : ''}">${daysInStage(r)}${late ? ' <i class="bi bi-alarm"></i>' : ''}</span>`;
+      return `<tr data-id="${esc(r.id)}">
+        <td><strong>${esc(r.ticker)}</strong><div class="small text-muted">${esc(r.id)}</div></td>
+        <td class="text-wrap" style="min-width:140px">${esc(r.company)}</td>
+        <td>${esc(r.sector)}</td>
+        <td>${esc(r.analyst)}<div class="small text-muted">PM: ${esc(r.pm)}</div></td>
+        <td><span class="badge ${STATUS_STYLE[r.status]}">${esc(r.status)}</span></td>
+        <td class="text-end">${stageDays}</td>
+        <td>${complianceBadge(r)}</td>
+        <td>${actionButtons(r)}</td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">No requests match your search.</td></tr>';
+
+    $('resultCount').textContent = `Showing ${rows.length} of ${requests.length} requests`;
+    renderChips();
+  }
+
+  function highlightRow(id) {
+    $('searchBox').value = ''; $('sectorFilter').value = ''; statusFilter.value = '';
+    renderPipeline();
+    const row = document.querySelector(`#pipelineBody tr[data-id="${id}"]`);
+    if (row) { row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
+  }
+
+  // One listener handles every action button in the table
+  $('pipelineBody').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const r = byId(btn.dataset.id);
+    if (!r) return;
+    if (btn.dataset.act === 'advance') {
+      const next = NEXT_STAGE[r.status];
+      setStatus(r, next, `${ADVANCE_LABEL[r.status]} (${next === 'Assigned' ? r.pm : r.analyst})`);
+      saveRequests();
+      renderAll();
+      highlightRow(r.id);
+    } else if (btn.dataset.act === 'vote') {
+      $('icRequest').value = r.id;
+      renderCommitteeSummary();
+      $('committee').scrollIntoView({ behavior: 'smooth' });
+    } else if (btn.dataset.act === 'memo') {
+      showMemo(r);
+    } else if (btn.dataset.act === 'history') {
+      showHistory(r);
+    }
+  });
+
+  // CSV export for the faculty advisor's semester report
+  $('exportCsv').addEventListener('click', () => {
+    const header = ['ID', 'Ticker', 'Company', 'Sector', 'Analyst', 'PM', 'Status', 'Submitted', 'Days in stage', 'Over SLA', 'Compliance', 'Weighted score', 'Votes for/against/abstain'];
+    const lines = requests.map(r => [
+      r.id, r.ticker, r.company, r.sector, r.analyst, r.pm, r.status, fmtDate(r.submitted),
+      CLOSED.includes(r.status) ? '' : daysInStage(r), isOverSla(r) ? 'Yes' : 'No',
+      r.compliance ? (r.compliance.pass ? 'Pass' : 'Fail') : '',
+      r.decision ? r.decision.score.toFixed(2) : '',
+      r.decision ? `${r.decision.votes.for}/${r.decision.votes.against}/${r.decision.votes.abstain}` : ''
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+    const blob = new Blob([[header.join(','), ...lines].join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sif_pipeline_export.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $('searchBox').addEventListener('input', renderPipeline);
+  $('sectorFilter').addEventListener('change', renderPipeline);
+  statusFilter.addEventListener('change', renderPipeline);
+  $('resetData').addEventListener('click', () => {
+    requests = sampleRequests();
+    saveRequests();
+    renderAll();
+  });
+
+  /* =====================================================================
+     NEW INNOVATION 2: PRE-TRADE COMPLIANCE & POSITION SIZING
+     ===================================================================== */
+  const sectorValue = s => FUND.holdings.filter(h => h.sector === s).reduce((t, h) => t + h.value, 0);
+  const holdingValue = t => FUND.holdings.filter(h => h.ticker === t).reduce((v, h) => v + h.value, 0);
+  let lastCheck = null;
+
+  $('fundAsOf').textContent = `${FUND.asOf}: fund value ${money(NAV)}, cash ${money(FUND.cash)}.`;
+
+  function renderComplianceOptions() {
+    const sel = $('ccRequest');
+    const keep = sel.value;
+    const eligible = requests.filter(r => r.status === 'In Research' || r.status === 'Ready for Committee');
+    sel.innerHTML = eligible.map(r => `<option value="${esc(r.id)}">${esc(r.ticker)} &middot; ${esc(r.company)} (${esc(r.status)})</option>`).join('')
+      || '<option value="">No eligible requests</option>';
+    if (eligible.some(r => r.id === keep)) sel.value = keep;
+  }
+
+  function maxCompliant(r) {
+    const limits = [
+      { amt: POLICY.maxPosition * NAV - holdingValue(r.ticker), why: '8% single-position limit' },
+      { amt: POLICY.maxSector * NAV - sectorValue(r.sector), why: `25% ${r.sector} sector limit` },
+      { amt: FUND.cash - POLICY.minCash * NAV, why: '2% cash reserve' }
+    ];
+    const binding = limits.reduce((a, b) => (b.amt < a.amt ? b : a));
+    return { amt: Math.max(0, binding.amt), why: binding.why };
+  }
+
+  function runCompliance() {
+    const r = byId($('ccRequest').value);
+    const price = parseFloat($('ccPrice').value);
+    const shares = parseInt($('ccShares').value, 10);
+    $('ccMax').disabled = !(r && price > 0);
+    lastCheck = null;
+
+    if (!r || !(price > 0) || !(shares > 0)) {
+      $('ccAlloc').textContent = money(0);
+      $('ccOverall').className = 'badge bg-secondary';
+      $('ccOverall').textContent = 'Enter a size';
+      $('ccResult').innerHTML = '<p class="text-muted mb-0">Choose a request and enter a share price and share count to run the check.</p>';
+      $('ccAttach').disabled = true;
+      renderSectorBars(r, 0);
+      return;
+    }
+
+    const alloc = price * shares;
+    const pos = holdingValue(r.ticker) + alloc;
+    const sec = sectorValue(r.sector) + alloc;
+    const cashAfter = FUND.cash - alloc;
+    const rules = [
+      { name: `Position in ${r.ticker}`, limit: '≤ 8.0%', value: pos / NAV, pass: pos <= POLICY.maxPosition * NAV },
+      { name: `${r.sector} sector`, limit: '≤ 25.0%', value: sec / NAV, pass: sec <= POLICY.maxSector * NAV },
+      { name: 'Cash after trade', limit: '≥ 2.0%', value: cashAfter / NAV, pass: cashAfter >= POLICY.minCash * NAV }
+    ];
+    const pass = rules.every(x => x.pass);
+    const max = maxCompliant(r);
+    const maxShares = Math.floor(max.amt / price);
+
+    $('ccAlloc').textContent = `${money(alloc)} (${pct(alloc / NAV)} of fund)`;
+    $('ccOverall').className = 'badge ' + (pass ? 'bg-success' : 'bg-danger');
+    $('ccOverall').textContent = pass ? 'PASS' : 'FAIL';
+    $('ccResult').innerHTML = `
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Rule</th><th>Limit</th><th class="text-end">After trade</th><th>Result</th></tr></thead>
+        <tbody>${rules.map(x => `<tr><td>${esc(x.name)}</td><td>${x.limit}</td><td class="text-end">${pct(x.value)}</td>
+          <td>${x.pass ? '<span class="text-success"><i class="bi bi-check-circle-fill"></i> Pass</span>' : '<span class="text-danger"><i class="bi bi-x-circle-fill"></i> Breach</span>'}</td></tr>`).join('')}</tbody>
+      </table>
+      <div class="alert ${pass ? 'alert-success' : 'alert-warning'} mb-0 small">
+        <i class="bi bi-lightbulb"></i> <strong>Recommendation:</strong> the largest compliant buy is
+        <strong>${money(maxShares * price)}</strong> (${maxShares.toLocaleString()} shares at ${money(price)}),
+        limited by the ${max.why}.${pass ? '' : ' Reduce the size or click <em>Use largest compliant size</em>.'}
+      </div>`;
+    $('ccAttach').disabled = false;
+    lastCheck = { requestId: r.id, price, shares, alloc, posPct: pos / NAV, sectorPct: sec / NAV, cashPct: cashAfter / NAV, pass, at: new Date().toISOString() };
+    renderSectorBars(r, alloc);
+  }
+
+  // Sector exposure bars: current weight, this trade's addition, and the 25% cap line
+  function renderSectorBars(r, alloc) {
+    const scale = 0.30; // bar width represents 0–30% of the fund
+    $('ccSectors').innerHTML = SECTORS.map(s => {
+      const cur = sectorValue(s) / NAV;
+      const add = r && r.sector === s ? alloc / NAV : 0;
+      const over = cur + add > POLICY.maxSector;
+      return `<div class="mb-2">
+        <div class="d-flex justify-content-between small"><span>${s}</span>
+          <span>${pct(cur)}${add ? ` &rarr; <strong class="${over ? 'text-danger' : ''}">${pct(cur + add)}</strong>` : ''}</span></div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.min(100, 100 * cur / scale)}%"></div>
+          ${add ? `<div class="bar-add ${over ? 'over' : ''}" style="left:${100 * cur / scale}%;width:${Math.min(100 - 100 * cur / scale, 100 * add / scale)}%"></div>` : ''}
+          <div class="bar-cap" style="left:${100 * POLICY.maxSector / scale}%"></div>
+        </div></div>`;
+    }).join('');
+  }
+
+  $('ccRequest').addEventListener('change', () => { $('ccAttachMsg').textContent = ''; runCompliance(); });
+  $('ccPrice').addEventListener('input', runCompliance);
+  $('ccShares').addEventListener('input', runCompliance);
+  $('ccMax').addEventListener('click', () => {
+    const r = byId($('ccRequest').value);
+    const price = parseFloat($('ccPrice').value);
+    if (!r || !(price > 0)) return;
+    $('ccShares').value = Math.floor(maxCompliant(r).amt / price);
+    runCompliance();
+  });
+  $('ccAttach').addEventListener('click', () => {
+    if (!lastCheck) return;
+    const r = byId(lastCheck.requestId);
+    r.compliance = lastCheck;
+    // info: true marks this as a note, not a stage change
+    r.history.push({ status: r.status, at: lastCheck.at, info: true,
+                     note: `Compliance check attached: ${lastCheck.pass ? 'PASS' : 'FAIL'}, ${money(lastCheck.alloc)}` });
+    saveRequests();
+    renderAll();
+    $('ccAttachMsg').innerHTML = `<span class="text-success"><i class="bi bi-check-circle"></i> Attached to ${esc(r.id)} (${esc(r.ticker)}). The committee will see this result.</span>`;
+  });
+
+  /* =====================================================================
+     NEW INNOVATION 3: COMMITTEE SCORECARD, VOTE, AND DECISION MEMO
+     ===================================================================== */
+  $('icCriteria').innerHTML = CRITERIA.map(c => `
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <label for="score-${c.key}" class="small flex-grow-1" style="min-width:150px">${c.label} <span class="text-muted">(${c.weight * 100}%)</span></label>
+      <input type="range" class="form-range" style="max-width:220px" id="score-${c.key}" min="1" max="5" step="1" value="3">
+      <span class="score-val" id="score-${c.key}-val">3</span>
+    </div>`).join('');
+
+  function renderCommitteeOptions() {
+    const sel = $('icRequest');
+    const keep = sel.value;
+    const ready = requests.filter(r => r.status === 'Ready for Committee');
+    sel.innerHTML = ready.map(r => `<option value="${esc(r.id)}">${esc(r.ticker)} &middot; ${esc(r.company)} (${esc(r.analyst)})</option>`).join('')
+      || '<option value="">No pitches are ready for committee</option>';
+    if (ready.some(r => r.id === keep)) sel.value = keep;
+  }
+
+  function readScorecard() {
+    const scores = {};
+    CRITERIA.forEach(c => { scores[c.key] = Number($('score-' + c.key).value); $('score-' + c.key + '-val').textContent = scores[c.key]; });
+    const votes = {
+      for: Math.max(0, parseInt($('voteFor').value, 10) || 0),
+      against: Math.max(0, parseInt($('voteAgainst').value, 10) || 0),
+      abstain: Math.max(0, parseInt($('voteAbstain').value, 10) || 0)
+    };
+    return { scores, score: scoreOf(scores), votes };
+  }
+
+  function evaluateDecision(r, card) {
+    const present = card.votes.for + card.votes.against + card.votes.abstain;
+    const checks = [
+      { label: `Valid vote count (${present} of ${POLICY.committeeSize} members)`, ok: present <= POLICY.committeeSize, blocking: true },
+      { label: `Quorum: at least ${POLICY.quorum} members voting`, ok: present >= POLICY.quorum, blocking: true },
+      { label: 'Pre-trade compliance check attached', ok: !!(r && r.compliance), blocking: true },
+      { label: 'Compliance check passed', ok: !!(r && r.compliance && r.compliance.pass) },
+      { label: `Majority of votes cast are For (${card.votes.for} for, ${card.votes.against} against)`, ok: card.votes.for > card.votes.against },
+      { label: `Weighted score at least ${POLICY.minScore.toFixed(1)} (${card.score.toFixed(2)})`, ok: card.score >= POLICY.minScore }
+    ];
+    const blocked = checks.filter(c => c.blocking && !c.ok);
+    const outcome = blocked.length ? null : (checks.every(c => c.ok) ? 'Approved' : 'Declined');
+    return { checks, blocked, outcome };
+  }
+
+  function renderCommitteeSummary() {
+    const r = byId($('icRequest').value);
+    const card = readScorecard();
+    $('icScore').textContent = card.score.toFixed(2) + ' / 5';
+    $('icScoreBar').style.width = (card.score / 5 * 100) + '%';
+    $('icScoreBar').className = 'progress-bar ' + (card.score >= POLICY.minScore ? 'bg-success' : 'bg-danger');
+
+    if (!r) {
+      $('icSummary').innerHTML = '<p class="text-muted mb-0">Move a request to <em>Ready for Committee</em> in the pipeline to vote on it.</p>';
+      $('icChecklist').innerHTML = '';
+      $('icOutcome').className = 'badge bg-secondary fs-6';
+      $('icOutcome').textContent = '–';
+      $('icRecord').disabled = true;
+      return;
+    }
+
+    const c = r.compliance;
+    $('icSummary').innerHTML = `
+      <div class="d-flex justify-content-between"><strong class="fs-5">${esc(r.ticker)}</strong><span class="badge ${STATUS_STYLE[r.status]}">${esc(r.status)}</span></div>
+      <div class="text-muted mb-2">${esc(r.company)} &middot; ${esc(r.sector)}</div>
+      <div>Analyst: ${esc(r.analyst)} &middot; PM: ${esc(r.pm)}</div>
+      ${r.thesis ? `<p class="mt-2 mb-2 fst-italic">&ldquo;${esc(r.thesis)}&rdquo;</p>` : ''}
+      <div class="mt-2">${c
+        ? `Compliance: ${c.pass ? '<span class="badge bg-success">PASS</span>' : '<span class="badge bg-danger">FAIL</span>'}
+           ${money(c.alloc)} &middot; position ${pct(c.posPct)} &middot; sector ${pct(c.sectorPct)} &middot; cash ${pct(c.cashPct)}`
+        : '<span class="text-danger"><i class="bi bi-exclamation-triangle"></i> No compliance check attached.</span> <a href="#compliance">Run it first</a>.'}</div>`;
+
+    const ev = evaluateDecision(r, card);
+    $('icChecklist').innerHTML = ev.checks.map(x => `<li>${x.ok ? '<i class="bi bi-check-circle-fill text-success"></i>' : `<i class="bi bi-${x.blocking ? 'slash-circle-fill text-secondary' : 'x-circle-fill text-danger'}"></i>`} ${esc(x.label)}${!x.ok && x.blocking ? ' <span class="text-muted">(required to record)</span>' : ''}</li>`).join('');
+    $('icOutcome').className = 'badge fs-6 ' + (ev.outcome === 'Approved' ? 'bg-success' : ev.outcome === 'Declined' ? 'bg-danger' : 'bg-secondary');
+    $('icOutcome').textContent = ev.outcome ? ev.outcome.toUpperCase() : 'Not ready';
+    $('icRecord').disabled = !ev.outcome;
+    $('icMsg').textContent = ev.outcome ? '' : 'Resolve the items marked “required to record” to enable the button.';
+  }
+
+  ['icRequest', 'voteFor', 'voteAgainst', 'voteAbstain', ...CRITERIA.map(c => 'score-' + c.key)].forEach(id =>
+    $(id).addEventListener('input', renderCommitteeSummary));
+
+  $('icRecord').addEventListener('click', () => {
+    const r = byId($('icRequest').value);
+    if (!r) return;
+    const card = readScorecard();
+    const ev = evaluateDecision(r, card);
+    if (!ev.outcome) return;
+    r.decision = { outcome: ev.outcome, scores: card.scores, score: card.score, votes: card.votes, at: new Date().toISOString() };
+    setStatus(r, ev.outcome, `Committee vote ${card.votes.for}-${card.votes.against}-${card.votes.abstain}, score ${card.score.toFixed(2)}`);
+    saveRequests();
+    renderAll();
+    showMemo(r);
+  });
+
+  function memoText(r) {
+    const d = r.decision, c = r.compliance;
+    const weakest = CRITERIA.reduce((a, b) => (d.scores[b.key] < d.scores[a.key] ? b : a));
+    const present = d.votes.for + d.votes.against + d.votes.abstain;
+    const lines = [
+      'SUMMIT RIDGE STUDENT INVESTMENT FUND',
+      'INVESTMENT COMMITTEE DECISION MEMO',
+      '',
+      `Date:        ${fmtDate(d.at)}`,
+      `Request:     ${r.id}  |  ${r.ticker} (${r.company})  |  ${r.sector}`,
+      `Analyst:     ${r.analyst}`,
+      `Sector PM:   ${r.pm}`,
+      '',
+      `DECISION:    ${d.outcome.toUpperCase()}`,
+      `Vote:        ${d.votes.for} for, ${d.votes.against} against, ${d.votes.abstain} abstain (${present} of ${POLICY.committeeSize} voting; quorum ${POLICY.quorum})`,
+      `Score:       ${d.score.toFixed(2)} / 5  (` + CRITERIA.map(k => `${k.label} ${d.scores[k.key]}`).join(', ') + ')',
+      c ? `Compliance:  ${c.pass ? 'PASS' : 'FAIL'}  |  ${money(c.alloc)} (${c.shares.toLocaleString()} sh @ ${money(c.price)})  |  position ${pct(c.posPct)}, sector ${pct(c.sectorPct)}, cash after ${pct(c.cashPct)}`
+        : 'Compliance:  not attached',
+      '',
+      'NEXT STEP',
+      d.outcome === 'Approved'
+        ? `Trader to place a buy order for ${c.shares.toLocaleString()} shares of ${r.ticker} (about ${money(c.alloc)}). ${r.pm} to confirm execution in the pipeline tracker.`
+        : `Not approved. ${r.analyst} may revise and resubmit; the lowest-scoring area was ${weakest.label} (${d.scores[weakest.key]}/5).` +
+          (c && !c.pass ? ' The proposed size also breached fund limits.' : ''),
+      '',
+      'Copies: Faculty Advisor; Sector PM; Analyst; Fund records'
+    ];
+    return lines.join('\n');
+  }
+
+  const modal = () => bootstrap.Modal.getOrCreateInstance($('detailModal'));
+
+  function showMemo(r) {
+    if (!r.decision) return;
+    const text = memoText(r);
+    $('detailTitle').textContent = `Decision memo: ${r.ticker} (${r.decision.outcome})`;
+    $('detailBody').innerHTML = `<pre id="memoText">${esc(text)}</pre>`;
+    $('detailCopy').classList.remove('d-none');
+    $('detailCopy').dataset.text = text;
+    $('copyMsg').textContent = '';
+    modal().show();
+  }
+
+  function showHistory(r) {
+    $('detailTitle').textContent = `History: ${r.id} (${r.ticker})`;
+    $('detailCopy').classList.add('d-none');
+    $('copyMsg').textContent = '';
+    $('detailBody').innerHTML = `
+      <p class="small text-muted">Every stage change is time-stamped so cycle times and SLA breaches can be measured.</p>
+      <ul class="list-group mb-3">${r.history.map(h => `
+        <li class="list-group-item d-flex justify-content-between">
+          <span>${h.info ? '<i class="bi bi-paperclip"></i>' : `<span class="badge ${STATUS_STYLE[h.status]}">${esc(h.status)}</span>`} ${esc(h.note || '')}</span>
+          <span class="small text-muted">${new Date(h.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
+        </li>`).join('')}</ul>
+      ${r.decision ? `<pre>${esc(memoText(r))}</pre>` : ''}`;
+    modal().show();
+  }
+
+  $('detailCopy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('detailCopy').dataset.text);
+      $('copyMsg').textContent = 'Memo copied to clipboard.';
+    } catch (e) {
+      $('copyMsg').textContent = 'Copy blocked by the browser; select the text and copy it manually.';
+    }
+  });
+
+  /* =====================================================================
+     START UP
+     ===================================================================== */
+  renderAll();
+  </script>
+</body>
+</html>
