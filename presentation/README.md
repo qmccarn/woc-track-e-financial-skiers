@@ -1,20 +1,24 @@
 # Final Executive Consulting Presentation
 
-The deck is built in Google Slides ("Financial Skiers (final project)"). Before Dec 11, export it as PDF (and PPTX if you want) and add it here, for example `FinancialSkiers_WOC_Final_Presentation.pdf`. The talk is about 10 minutes, presented live in class.
+The deck is built in Google Slides ("Financial Skiers (final project)"). Before Dec 11, export it as PDF (and PPTX if you want) and add it here, for example `FinancialSkiers_WOC_Final_Presentation.pdf`. The deck is 12 slides (the assignment asks for "approximately 10 to 12"), and slides 1–11 match the slide numbers the grading rubric uses. The talk is about 10 minutes, presented live in class by Mark (slides 1–4, 11–12) and Quinn (slides 5–10). Speaker notes, timing, and speakers for every slide are in [`SPEAKER_NOTES.md`](SPEAKER_NOTES.md); the same notes appear under each slide in the deck.
 
-The slide order follows the team deck. Each row lists the screenshots to use, all of which are already in this repo.
+**Recommendation (on slide 1):** Combine WOC's asset, maintenance, and revenue spreadsheets into one data source with an ROI-by-location dashboard, and require that view in a standard capital approval process before WOC funds its fourth location.
 
-| Slide | Rubric criterion (points) | Source lab | Screenshots to use |
+Each row lists the rubric criterion the slide answers and the repo evidence it draws on.
+
+| Slide | Headline | Rubric (points) | Evidence in this repo |
 |---|---|---|---|
-| 1 | Title | n/a | n/a |
-| 2 | Problem framing and strategic rationale (15) | Main README (problem, stakeholders, recommendation) | n/a: the $692,687 net loss and the 56.8% of investments underwater go here |
-| 3 | Data and dashboard evidence (15) | Lab 2 | [`lab2-tableau/screenshots/WOC_Dashboard_Screenshot.png`](../lab2-tableau/screenshots/WOC_Dashboard_Screenshot.png) |
-| 4 | Process and solution design (15) | Lab 7 (as-is → redesigned), Lab 3 (ROI calculator), Lab 5 (cloud hosting) | [`v1_full.png`](../lab7-web-app/screenshots/v1_full.png) next to [`v3_compliance_fail.png`](../lab7-web-app/screenshots/v3_compliance_fail.png); [`04_preview_home_screen_sample_inputs.png`](../lab3-mobile-app/screenshots/04_preview_home_screen_sample_inputs.png) and [`05_preview_results_screen_roi.png`](../lab3-mobile-app/screenshots/05_preview_results_screen_roi.png) (Lab 3 ROI calculator) |
-| 5 | AI, CRM, or automation opportunity (10) | Lab 8, Lab 10 | [`04_test2_linkedin_before_fix.png`](../lab8-ai-social-media-assistant/screenshots/04_test2_linkedin_before_fix.png) and [`07_test2_linkedin_after_fix.png`](../lab8-ai-social-media-assistant/screenshots/07_test2_linkedin_after_fix.png) (failure → fix); [`06_under_the_hood_accuracy_confusion_matrix.png`](../lab10-ai-outsourcing/screenshots/06_under_the_hood_accuracy_confusion_matrix.png) |
-| 6 | Cybersecurity, privacy, and governance (10) | Lab 9 (`lab9-cybersecurity-incident/`: evidence register, decision memo); Lab 8 guardrails | [`00_ai_system_workflow_diagram.png`](../lab8-ai-social-media-assistant/screenshots/00_ai_system_workflow_diagram.png) (human review before anything is published) |
-| 7 | Implementation roadmap (5) | n/a | n/a: 30 days / 60–90 days / 6–12 months, with owners, metrics, and one adoption challenge |
-| 8 | Professional communication (5) | n/a | n/a |
-| 9 | Vibe-coded prototype demonstration (10) | Lab 7 | Live demo of `lab7-web-app/index_v3.html`; backup: [`v3_committee.png`](../lab7-web-app/screenshots/v3_committee.png), [`v3_dashboard.png`](../lab7-web-app/screenshots/v3_dashboard.png) |
-| 10 | Questions | n/a | n/a |
+| 1 | Financial Skiers + one-sentence recommendation | B1 Problem framing (15) | n/a |
+| 2 | WOC put $11M into capital in 2025 and can't see which assets pay off | B1 Problem framing (15) | Main README: $11.0M invested, $692,687 net loss, 56.8% underwater, 2 of 12 combos profitable; three root causes |
+| 3 | Every stakeholder pays for not knowing which assets work, and the fourth location raises the stakes | B1 Problem framing (15) | Stakeholder pain points and gains (Finance Director, store managers, leadership, operations); +$1.03M vs. −$1.72M recalculated from all 400 records |
+| 4 | Location fit, not spending, drives return: only 2 of 12 asset-and-store combos make money | B2 Data and dashboard (15) | [`lab2-tableau/screenshots/WOC_Dashboard_Screenshot.png`](../lab2-tableau/screenshots/WOC_Dashboard_Screenshot.png): three things to notice, the decision it supports, and data limits |
+| 5 | Today capital is approved with no ROI check; the redesign puts one before every decision | B3 Process and solution (15) | Current vs. future process map with gaps flagged; pattern from Lab 7 (v1 as-is → v3 redesign) |
+| 6 | The solution: one data source, one dashboard, and one approval workflow | B3 Process and solution (15) | Four components, each tied to a gap on slide 5; Lab 3 ROI calculator ([`04_preview_home_screen_sample_inputs.png`](../lab3-mobile-app/screenshots/04_preview_home_screen_sample_inputs.png), result 75.20%) |
+| 7 | Cloud hosting fits WOC best on cost, fit, scalability, and risk | B3 Process and solution (15) | Spreadsheets vs. on-site server vs. cloud on the Lab 5 criteria; ~$27/month starter VM from [`lab5-cloud-vm/`](../lab5-cloud-vm/) |
+| 8 | AI can draft each capital request's summary, if every number is verified and a person signs off | B4 AI opportunity (10) | Lab 8 Test 2 failure and fix ([`04_test2_linkedin_before_fix.png`](../lab8-ai-social-media-assistant/screenshots/04_test2_linkedin_before_fix.png) → [`07_test2_linkedin_after_fix.png`](../lab8-ai-social-media-assistant/screenshots/07_test2_linkedin_after_fix.png)); four oversight and escalation rules |
+| 9 | Three risks come with one shared data source; each has a control WOC can afford | B5 Cybersecurity and governance (10) | Risk register (likelihood, impact, control, owner) from the Lab 9 investigation: [`WOC_Risk_Register.md`](../lab9-cybersecurity-incident/WOC_Risk_Register.md) |
+| 10 | Our working prototype puts the check before the vote; we built it with AI in three iterations | B6 Prototype demo (10) | Live demo of [`lab7-web-app/index_v3.html`](../lab7-web-app/index_v3.html); prompts in [`PROMPT_LOG.md`](../lab7-web-app/PROMPT_LOG.md); backup screenshot [`v3_compliance_fail.png`](../lab7-web-app/screenshots/v3_compliance_fail.png) |
+| 11 | Roll out in three phases, each with an owner and a measurable target | B7 Roadmap (5) | [`IMPLEMENTATION_ROADMAP.md`](IMPLEMENTATION_ROADMAP.md): 30 days / 60–90 days / 6–12 months with actions, owners, metrics, and the store-manager adoption challenge |
+| 12 | Thank you / questions | B8 Communication (5, whole talk) | n/a |
 
-The deck is 10 slides, and every criterion except professional communication has its own slide.
+To demo the prototype live, open `lab7-web-app/index_v3.html` in any browser. It needs no install and runs offline. If it won't open, stay on slide 10; the screenshot there is the backup.
