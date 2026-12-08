@@ -9,7 +9,17 @@
 
 **What the WOC prototype does:** On the Home screen, a store manager enters an asset name, its initial cost, and its estimated annual revenue. Tapping **Calculate ROI** opens the Results screen, which shows the ROI percentage. It turns three raw numbers into a standard, repeatable metric before a capital request is made.
 
-> **Screenshots still needed:** add `screenshots/01_home_screen.png` and `screenshots/02_results_screen.png` (or one `WOC_App_Screenshots.pdf`). They are required here so reviewers can see the app without a Thunkable account. Sign in to Thunkable, open the ROI Calculator, and capture the Home and Results screens.
+## Screenshots
+
+Captured Dec 7, 2026 from the Thunkable project (designer, blocks, and Web Preview). The sample inputs below are illustrative: a $10,000 asset expected to bring in $17,520 a year, chosen to match the Park City High-End Skis average ROI (75.2%) on the Lab 2 dashboard.
+
+| Screen | Screenshot |
+|---|---|
+| Live app, Home screen with sample inputs | ![Home screen](screenshots/04_preview_home_screen_sample_inputs.png) |
+| Live app, Results screen after tapping **Calculate ROI** | ![Results screen](screenshots/05_preview_results_screen_roi.png) |
+| Designer: Home (Screen1) and Results (Screen2) with the component tree | ![Designer](screenshots/01_designer_home_and_results_screens.jpg) |
+| Blocks, Home: **Calculate ROI** sets `roiResult` = (revenue − cost) ÷ cost × 100, rounded to 2 decimals, then opens Results | ![Home blocks](screenshots/02_blocks_home_calculate_roi.jpg) |
+| Blocks, Results: when the screen opens, the label shows "ROI: " + `roiResult` + "%" | ![Results blocks](screenshots/03_blocks_results_screen.jpg) |
 
 ## Consulting memo (from the Lab 3 submission)
 
