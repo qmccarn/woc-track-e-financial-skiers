@@ -1,0 +1,11 @@
+test_image,true_class,resellable_pct,worn_damaged_pct,predicted,correct
+Resellable_test_019,Resellable,100,0,Resellable,yes
+Resellable_test_047,Resellable,2,98,Worn/Damaged,no
+Resellable_test_084,Resellable,100,0,Resellable,yes
+Resellable_test_111,Resellable,100,0,Resellable,yes
+Resellable_test_124,Resellable,99,1,Resellable,yes
+Worn_Damaged_test_013,Worn/Damaged,0,100,Worn/Damaged,yes
+Worn_Damaged_test_033,Worn/Damaged,0,100,Worn/Damaged,yes
+Worn_Damaged_test_050,Worn/Damaged,0,100,Worn/Damaged,yes
+Worn_Damaged_test_107,Worn/Damaged,25,75,Worn/Damaged,yes
+Worn_Damaged_test_122,Worn/Damaged,13,87,Worn/Damaged,yes

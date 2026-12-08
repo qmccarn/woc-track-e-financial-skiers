@@ -1,0 +1,11 @@
+# Teachable Machine model (built 2026-11-22)
+- Share link: https://teachablemachine.withgoogle.com/models/jj2tqK4Hh/
+- Project type: Standard image model
+- Classes: Resellable (35 training images), Worn / Damaged (28 training images)
+- Training settings (defaults): 50 epochs, batch size 16, learning rate 0.001
+- TM internal validation split: Resellable 1.00 (6/6), Worn/Damaged 0.80 (4/5); confusion matrix: 1 worn image predicted Resellable
+- Held-out test (10 images never used in training): 9/10 correct (90%)
+  - Miss: Resellable_test_047 (clean cream/white winged high-top on white background) -> 98% Worn/Damaged
+  - Lowest-confidence correct: Worn_Damaged_test_107 (scuffed white sneakers on dark carpet) -> 75% Worn
+- Image source: Creative Commons photos (CC BY / CC BY-SA / CC0) found via Openverse (api.openverse.org), mostly Flickr; credits in image_credits.csv
+- Note: the TM project (training images) lives only in the browser tab; the trained model persists at the share link.
