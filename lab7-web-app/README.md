@@ -11,9 +11,10 @@ The example client for this lab is the Summit Ridge Student Investment Fund. Its
 | `index_v3.html` | Draft 3, the innovative process. Pre-decision compliance and position-sizing check, weighted committee scorecard with quorum rules, decision memo, process dashboard with SLA alerts, stage history, and CSV export |
 | `screenshots/` | 18 screenshots of each version and its key features (`v1_*`, `v2_*`, `v3_*`) |
 | `PROMPT_LOG.md` | The prompts used to build each version, response summaries, and fixes made after testing |
+| `Lab7_Prototype_Demo.mp4` | A 65-second captioned screen capture of `index_v3.html` working: a request is submitted and tracked, the compliance check flags a sector-limit breach before the vote, "Use largest compliant size" fixes it, and the committee vote produces a decision memo |
 | `Lab7_Process_Improvement_Evidence.pdf` | The full Lab 7 report: process overview, as-is vs. redesigned comparison, improvement analysis, screenshots, AI conversation evidence, and reflection |
 
-**To demo it,** open `index_v3.html` in any browser. There's no install, and it works offline.
+**To see it work,** watch [`Lab7_Prototype_Demo.mp4`](Lab7_Prototype_Demo.mp4), or open `index_v3.html` in any browser. There's no install or server; requests are saved in the browser.
 
 ## Screenshots
 
